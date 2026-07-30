@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Search, 
@@ -9,9 +9,14 @@ import {
   Users2, 
   Handshake, 
   Loader2,
-  ChevronRight 
+  ChevronRight,
+  ShieldCheck,
+  Clock,
+  RefreshCw
 } from 'lucide-react';
 import { api } from '../services/api';
+import { AuthContext } from '../features/auth/context/AuthContext';
+import clsx from 'clsx';
 
 interface TopbarProps {
   title?: string;
@@ -29,14 +34,30 @@ interface SearchResultItem {
 export const Topbar: React.FC<TopbarProps> = ({ title }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const auth = useContext(AuthContext);
+  const currentUser = auth?.currentUser;
+  const role = currentUser?.role || 'ADMIN';
+
   const pathName = location.pathname.substring(1) || 'Dashboard';
   const displayTitle = title || pathName;
+  const isDashboard = location.pathname === '/' || location.pathname === '/dashboard';
 
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Clock state for topbar
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [dateRange, setDateRange] = useState('this-month');
+  const [department, setDepartment] = useState('all');
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -65,7 +86,6 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
       const searchItems: SearchResultItem[] = [];
 
       try {
-        // Fetch Tasks, Contacts, Deals, and Leads in parallel
         const [tasksRes, contactsRes, dealsRes, leadsRes] = await Promise.allSettled([
           api.get('/api/tasks', { params: { size: 20 } }),
           api.get('/api/contacts', { params: { size: 20 } }),
@@ -73,14 +93,9 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
           api.get('/api/leads', { params: { size: 20 } })
         ]);
 
-        // Process Tasks
         if (tasksRes.status === 'fulfilled' && tasksRes.value?.data?.data?.content) {
-          const tasks = tasksRes.value.data.data.content;
-          tasks.forEach((t: any) => {
-            const titleMatch = t.title?.toLowerCase().includes(query);
-            const codeMatch = t.taskCode?.toLowerCase().includes(query);
-            const descMatch = t.description?.toLowerCase().includes(query);
-            if (titleMatch || codeMatch || descMatch) {
+          tasksRes.value.data.data.content.forEach((t: any) => {
+            if (t.title?.toLowerCase().includes(query) || t.taskCode?.toLowerCase().includes(query)) {
               searchItems.push({
                 id: `task-${t.id}`,
                 type: 'task',
@@ -93,15 +108,10 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
           });
         }
 
-        // Process Contacts
         if (contactsRes.status === 'fulfilled' && contactsRes.value?.data?.data?.content) {
-          const contacts = contactsRes.value.data.data.content;
-          contacts.forEach((c: any) => {
+          contactsRes.value.data.data.content.forEach((c: any) => {
             const name = `${c.firstName || ''} ${c.lastName || ''}`.trim();
-            const nameMatch = name.toLowerCase().includes(query);
-            const emailMatch = c.email?.toLowerCase().includes(query);
-            const companyMatch = c.companyName?.toLowerCase().includes(query);
-            if (nameMatch || emailMatch || companyMatch) {
+            if (name.toLowerCase().includes(query) || c.email?.toLowerCase().includes(query)) {
               searchItems.push({
                 id: `contact-${c.id}`,
                 type: 'contact',
@@ -114,14 +124,10 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
           });
         }
 
-        // Process Deals
         if (dealsRes.status === 'fulfilled') {
           const dealsData = dealsRes.value?.data?.content || dealsRes.value?.data?.data?.content || [];
           dealsData.forEach((d: any) => {
-            const titleMatch = d.title?.toLowerCase().includes(query);
-            const companyMatch = d.company?.toLowerCase().includes(query);
-            const stageMatch = d.stage?.toLowerCase().includes(query);
-            if (titleMatch || companyMatch || stageMatch) {
+            if (d.title?.toLowerCase().includes(query) || d.company?.toLowerCase().includes(query)) {
               searchItems.push({
                 id: `deal-${d.id}`,
                 type: 'deal',
@@ -134,15 +140,11 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
           });
         }
 
-        // Process Leads
         if (leadsRes.status === 'fulfilled') {
           const leadsData = leadsRes.value?.data?.content || leadsRes.value?.data?.data?.content || [];
           leadsData.forEach((l: any) => {
             const name = `${l.firstName || ''} ${l.lastName || ''}`.trim();
-            const nameMatch = name.toLowerCase().includes(query);
-            const companyMatch = l.company?.toLowerCase().includes(query);
-            const emailMatch = l.email?.toLowerCase().includes(query);
-            if (nameMatch || companyMatch || emailMatch) {
+            if (name.toLowerCase().includes(query) || l.company?.toLowerCase().includes(query)) {
               searchItems.push({
                 id: `lead-${l.id}`,
                 type: 'lead',
@@ -171,64 +173,65 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
     navigate(link);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (results.length > 0) {
-      handleSelect(results[0].link);
-    } else {
-      const query = searchTerm.toLowerCase();
-      if (query.includes('contact')) navigate('/contacts');
-      else if (query.includes('task')) navigate('/tasks');
-      else if (query.includes('deal')) navigate('/deals');
-      else if (query.includes('lead')) navigate('/leads');
+  const getIcon = (type: SearchResultItem['type']) => {
+    switch (type) {
+      case 'task': return <CheckSquare className="w-4 h-4 text-blue-400" />;
+      case 'contact': return <Users2 className="w-4 h-4 text-emerald-400" />;
+      case 'deal': return <Handshake className="w-4 h-4 text-amber-400" />;
+      case 'lead': return <Target className="w-4 h-4 text-purple-400" />;
     }
   };
 
-  const getIcon = (type: SearchResultItem['type']) => {
-    switch (type) {
-      case 'task':
-        return <CheckSquare className="w-4 h-4 text-blue-400" />;
-      case 'contact':
-        return <Users2 className="w-4 h-4 text-emerald-400" />;
-      case 'deal':
-        return <Handshake className="w-4 h-4 text-amber-400" />;
-      case 'lead':
-        return <Target className="w-4 h-4 text-purple-400" />;
-    }
+  const handleRefreshClick = () => {
+    setRefreshing(true);
+    window.dispatchEvent(new Event('refreshDashboard'));
+    setTimeout(() => setRefreshing(false), 800);
   };
 
   return (
-    <header className="h-16 flex-shrink-0 backdrop-blur-md bg-[#1B1D24]/80 border-b border-crm-border flex items-center justify-between px-6 z-30 sticky top-0">
-      <div className="flex items-center gap-4 flex-1">
-        <h1 className="text-xl font-semibold capitalize text-white">{displayTitle}</h1>
+    <header className="h-16 flex-shrink-0 backdrop-blur-md bg-[#1B1D24]/90 border-b border-crm-border flex items-center justify-between px-6 z-30 sticky top-0 shadow-md">
+      
+      {/* Left: Title + Role Card next to Dashboard */}
+      <div className="flex items-center gap-3">
+        <h1 className="text-xl font-extrabold capitalize text-white tracking-tight">{displayTitle}</h1>
+        
+        {/* Admin Role Badge inline next to header */}
+        <span className={clsx(
+          "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border flex items-center gap-1 shadow-sm",
+          role === 'ADMIN' && "bg-purple-500/15 border-purple-500/30 text-purple-400",
+          role === 'MANAGER' && "bg-blue-500/15 border-blue-500/30 text-blue-400",
+          role === 'SALES' && "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
+          role === 'SUPPORT' && "bg-amber-500/15 border-amber-500/30 text-amber-400"
+        )}>
+          <ShieldCheck className="w-3 h-3 text-purple-400" />
+          {role} SCOPE
+        </span>
       </div>
 
-      <div className="flex-1 max-w-md mx-4 relative" ref={containerRef}>
-        <form onSubmit={handleSearchSubmit} className="relative group">
+      {/* Center: Search input */}
+      <div className="flex-1 max-w-sm mx-4 relative" ref={containerRef}>
+        <form onSubmit={(e) => { e.preventDefault(); if (results.length > 0) handleSelect(results[0].link); }} className="relative group">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-crm-muted group-focus-within:text-crm-primary transition-colors" />
           <input 
             type="text" 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onFocus={() => searchTerm.trim() && setIsOpen(true)}
-            placeholder="Search tasks, contacts, deals, leads..." 
-            className="w-full bg-crm-bg border border-crm-border rounded-lg pl-10 pr-9 py-2 text-sm text-white placeholder:text-crm-muted focus:outline-none focus:border-crm-primary focus:ring-1 focus:ring-crm-primary transition-all"
+            placeholder="Search CRM records..." 
+            className="w-full bg-crm-bg border border-crm-border rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder:text-crm-muted focus:outline-none focus:border-crm-primary focus:ring-1 focus:ring-crm-primary transition-all"
           />
           {searchTerm && (
             <button
               type="button"
-              onClick={() => {
-                setSearchTerm('');
-                setIsOpen(false);
-              }}
+              onClick={() => { setSearchTerm(''); setIsOpen(false); }}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-crm-muted hover:text-white transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           )}
         </form>
 
-        {/* Dynamic Global Search Dropdown Overlay */}
+        {/* Dynamic Search Dropdown */}
         {isOpen && (
           <div className="absolute left-0 right-0 top-full mt-2 bg-crm-card border border-crm-border rounded-xl shadow-2xl overflow-hidden z-50 max-h-96 flex flex-col">
             <div className="px-4 py-2 border-b border-crm-border/60 bg-crm-surface/50 text-xs font-semibold text-crm-muted uppercase tracking-wider flex items-center justify-between">
@@ -238,62 +241,102 @@ export const Topbar: React.FC<TopbarProps> = ({ title }) => {
 
             <div className="overflow-y-auto custom-scrollbar flex-1 divide-y divide-crm-border/40">
               {loading && results.length === 0 ? (
-                <div className="p-6 text-center text-sm text-crm-muted flex items-center justify-center gap-2">
+                <div className="p-6 text-center text-xs text-crm-muted flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin text-crm-primary" />
-                  Searching CRM records...
+                  Searching records...
                 </div>
               ) : results.length > 0 ? (
                 results.map((item) => (
                   <div
                     key={item.id}
                     onClick={() => handleSelect(item.link)}
-                    className="p-3 hover:bg-crm-surface/80 cursor-pointer transition-colors flex items-center justify-between group"
+                    className="p-2.5 hover:bg-crm-surface/80 cursor-pointer transition-colors flex items-center justify-between group"
                   >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="p-2 rounded-lg bg-crm-surface border border-crm-border/60 group-hover:border-crm-primary/40 transition-colors">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="p-1.5 rounded-lg bg-crm-surface border border-crm-border/60">
                         {getIcon(item.type)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-medium text-white group-hover:text-crm-primary transition-colors truncate">
+                        <div className="text-xs font-medium text-white group-hover:text-crm-primary truncate">
                           {item.title}
                         </div>
-                        <div className="text-xs text-crm-muted truncate">
+                        <div className="text-[10px] text-crm-muted truncate">
                           {item.subtitle}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 ml-3">
-                      {item.badge && (
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-crm-surface border border-crm-border text-crm-muted">
-                          {item.badge}
-                        </span>
-                      )}
-                      <ChevronRight className="w-4 h-4 text-crm-muted group-hover:text-white transition-colors" />
-                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-crm-muted group-hover:text-white" />
                   </div>
                 ))
               ) : (
-                <div className="p-6 text-center text-sm text-crm-muted">
-                  No matching tasks, contacts, deals, or leads found for "<span className="text-white font-medium">{searchTerm}</span>".
+                <div className="p-4 text-center text-xs text-crm-muted">
+                  No matching records for "{searchTerm}".
                 </div>
               )}
-            </div>
-
-            <div className="p-2 border-t border-crm-border/60 bg-crm-surface/30 text-xs text-crm-muted text-center">
-              Press <kbd className="px-1.5 py-0.5 rounded bg-crm-surface border border-crm-border text-white text-[10px]">Enter</kbd> to open top match
             </div>
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-3 flex-1 justify-end">
+      {/* Right Controls: Filters, Time & Settings */}
+      <div className="flex items-center gap-2.5">
+        {/* Live Ticking Clock */}
+        <div className="hidden xl:flex items-center gap-1.5 text-xs font-mono text-slate-300 bg-crm-surface px-3 py-1.5 rounded-xl border border-crm-border">
+          <Clock className="w-3.5 h-3.5 text-crm-primary animate-pulse" />
+          <span>{currentTime.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+          <span className="text-crm-border">|</span>
+          <span className="text-crm-primary font-bold">{currentTime.toLocaleTimeString()}</span>
+        </div>
+
+        {/* Filters shown on Dashboard page */}
+        {isDashboard && (
+          <>
+            <select
+              value={dateRange}
+              onChange={(e) => {
+                setDateRange(e.target.value);
+                window.dispatchEvent(new CustomEvent('dashboardDateRangeChange', { detail: e.target.value }));
+              }}
+              className="bg-crm-surface border border-crm-border text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none focus:border-crm-primary cursor-pointer shadow-sm"
+            >
+              <option value="today">Today</option>
+              <option value="week">This Week</option>
+              <option value="this-month">This Month</option>
+              <option value="quarter">This Quarter</option>
+              <option value="this-year">This Year</option>
+            </select>
+
+            <select
+              value={department}
+              onChange={(e) => {
+                setDepartment(e.target.value);
+                window.dispatchEvent(new CustomEvent('dashboardDepartmentChange', { detail: e.target.value }));
+              }}
+              className="hidden md:block bg-crm-surface border border-crm-border text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 outline-none focus:border-crm-primary cursor-pointer shadow-sm"
+            >
+              <option value="all">All Depts</option>
+              <option value="salesteam">Sales</option>
+              <option value="supportteam">Support</option>
+            </select>
+
+            <button
+              onClick={handleRefreshClick}
+              disabled={refreshing}
+              className="p-1.5 bg-crm-surface border border-crm-border text-crm-muted hover:text-white rounded-xl hover:border-crm-primary transition-all cursor-pointer shadow-sm"
+              title="Refresh Dashboard"
+            >
+              <RefreshCw className={clsx("w-3.5 h-3.5", refreshing && "animate-spin text-crm-primary")} />
+            </button>
+          </>
+        )}
+
         <button 
           onClick={() => navigate('/settings')}
-          className="p-2 text-crm-muted hover:text-white rounded-lg hover:bg-crm-card transition-colors cursor-pointer"
+          className="p-1.5 text-crm-muted hover:text-white rounded-xl hover:bg-crm-card border border-transparent hover:border-crm-border transition-colors cursor-pointer"
           title="Settings"
         >
-          <Settings className="w-5 h-5" />
+          <Settings className="w-4 h-4" />
         </button>
       </div>
     </header>

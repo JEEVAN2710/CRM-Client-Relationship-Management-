@@ -1,17 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { 
-  Clock, 
   Target, 
   Briefcase, 
   TrendingUp, 
-  RefreshCw, 
   Award, 
   ArrowUpRight, 
   BarChart3, 
   Activity, 
   HeartPulse, 
   PieChart as PieIcon, 
-  ShieldCheck,
   CheckSquare,
   AlertCircle,
   Building2
@@ -23,7 +20,6 @@ import clsx from 'clsx';
 import { RecentActivities } from '../features/activity/components/RecentActivities';
 import { reportApi } from '../features/reports/api/reportApi';
 import { DashboardData as ReportDashboardData } from '../features/reports/types';
-import { ExportButton } from '../features/reports/components/ExportButton';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, 
   ResponsiveContainer, BarChart, Bar, Cell, PieChart, Pie 
@@ -67,10 +63,8 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
 
   // Loading & Filter States
-  const [refreshing, setRefreshing] = useState(false);
   const [dateRange, setDateRange] = useState('this-month');
   const [selectedUserFilter, setSelectedUserFilter] = useState('all');
-  const [currentTime, setCurrentTime] = useState(new Date());
 
   // Data States
   const [dashboardData, setDashboardData] = useState<BackendDashboardData | null>(null);
@@ -79,12 +73,27 @@ export const DashboardPage: React.FC = () => {
   const [recentCustomersList, setRecentCustomersList] = useState<any[]>([]);
   const [workQueueList, setWorkQueueList] = useState<any[]>([]);
 
-  const effectiveRole = (dashboardData?.role || role) as string;
-
-  // Ticking Clock
+  // Listen for Topbar Filter & Refresh Events
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
+    const handleDateRangeChange = (e: any) => {
+      if (e.detail) setDateRange(e.detail);
+    };
+    const handleDepartmentChange = (e: any) => {
+      if (e.detail) setSelectedUserFilter(e.detail);
+    };
+    const handleRefresh = () => {
+      loadDashboardData();
+    };
+
+    window.addEventListener('dashboardDateRangeChange', handleDateRangeChange);
+    window.addEventListener('dashboardDepartmentChange', handleDepartmentChange);
+    window.addEventListener('refreshDashboard', handleRefresh);
+
+    return () => {
+      window.removeEventListener('dashboardDateRangeChange', handleDateRangeChange);
+      window.removeEventListener('dashboardDepartmentChange', handleDepartmentChange);
+      window.removeEventListener('refreshDashboard', handleRefresh);
+    };
   }, []);
 
   // Fetch Dashboard & Report Metrics
@@ -131,12 +140,6 @@ export const DashboardPage: React.FC = () => {
     loadDashboardData();
   }, [role, dateRange, selectedUserFilter]);
 
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await loadDashboardData();
-    setRefreshing(false);
-  };
-
   // Calculate high-level KPIs safely
   const kpiData = {
     totalCustomers: dashboardData?.totalCustomers ?? reportAnalytics?.customerAnalytics.totalCustomers ?? 0,
@@ -174,79 +177,8 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="space-y-6 p-2 lg:p-4 max-w-[1750px] mx-auto animate-in fade-in duration-300">
 
-      {/* DASHBOARD HEADER & GLOBAL CONTROL BAR */}
-      <div className="crm-card p-4 sm:p-5 bg-[#1B1D24] border border-crm-border rounded-2xl shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4 sticky top-0 z-20">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-crm-primary/20 border border-crm-primary/40 text-crm-primary">
-            <BarChart3 className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-                CRM Executive Business Intelligence Dashboard
-              </h1>
-              <span className={clsx(
-                "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border",
-                effectiveRole === 'ADMIN' && "bg-purple-500/15 border-purple-500/30 text-purple-400",
-                effectiveRole === 'MANAGER' && "bg-blue-500/15 border-blue-500/30 text-blue-400",
-                effectiveRole === 'SALES' && "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
-                effectiveRole === 'SUPPORT' && "bg-amber-500/15 border-amber-500/30 text-amber-400"
-              )}>
-                <ShieldCheck className="w-3 h-3 inline mr-1" />
-                {effectiveRole} SCOPE
-              </span>
-            </div>
-            <p className="text-xs text-crm-muted">Executive Analytics Layout • 3 Fixed Rows Above Fold • Live CRM Intelligence</p>
-          </div>
-        </div>
-
-        {/* Global Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-300 bg-crm-surface px-3.5 py-2 rounded-xl border border-crm-border">
-            <Clock className="w-3.5 h-3.5 text-crm-primary animate-pulse" />
-            <span>{currentTime.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-            <span className="text-crm-border">|</span>
-            <span className="text-crm-primary font-bold">{currentTime.toLocaleTimeString()}</span>
-          </div>
-
-          <select
-            value={dateRange}
-            onChange={(e) => setDateRange(e.target.value)}
-            className="bg-crm-surface border border-crm-border text-white text-xs font-semibold rounded-xl px-3 py-2 outline-none focus:border-crm-primary cursor-pointer shadow-sm"
-          >
-            <option value="today">Today</option>
-            <option value="week">This Week</option>
-            <option value="this-month">This Month</option>
-            <option value="quarter">This Quarter</option>
-            <option value="this-year">This Year</option>
-          </select>
-
-          <select
-            value={selectedUserFilter}
-            onChange={(e) => setSelectedUserFilter(e.target.value)}
-            className="bg-crm-surface border border-crm-border text-white text-xs font-semibold rounded-xl px-3 py-2 outline-none focus:border-crm-primary cursor-pointer shadow-sm"
-          >
-            <option value="all">All Departments</option>
-            <option value="salesteam">Sales Team</option>
-            <option value="supportteam">Support Team</option>
-          </select>
-
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="p-2 bg-crm-surface border border-crm-border text-crm-muted hover:text-white rounded-xl hover:border-crm-primary transition-all cursor-pointer shadow-sm"
-            title="Refresh Dashboard"
-          >
-            <RefreshCw className={clsx("w-4 h-4", refreshing && "animate-spin text-crm-primary")} />
-          </button>
-
-          {reportAnalytics && <ExportButton data={reportAnalytics} />}
-        </div>
-      </div>
-
-
       {/* ========================================================= */}
-      {/* ROW 1 (FIXED HEIGHT ~340PX) */}
+      {/* ROW 1 (FIXED HEIGHT ~340PX - STARTS IMMEDIATELY AT TOP) */}
       {/* Large Revenue Trend Chart | Leads by Source | Latest Deals Table | Business Health Score */}
       {/* ========================================================= */}
       <div className="grid grid-cols-12 gap-6">
@@ -277,7 +209,7 @@ export const DashboardPage: React.FC = () => {
                 { name: 'Jul', value: kpiData.wonRevenue || 350000, pipeline: kpiData.pipelineValue || 420000 }
               ]}>
                 <defs>
-                  <linearGradient id="r1RevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="r1RevenueGradClean" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#5B7FFF" stopOpacity={0.4} />
                     <stop offset="95%" stopColor="#5B7FFF" stopOpacity={0.0} />
                   </linearGradient>
@@ -286,7 +218,7 @@ export const DashboardPage: React.FC = () => {
                 <XAxis dataKey="name" stroke="#A3A8B8" tick={{ fill: '#A3A8B8', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="#A3A8B8" tick={{ fill: '#A3A8B8', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
                 <RechartsTooltip contentStyle={{ backgroundColor: '#1B1D24', borderColor: '#303440', color: '#F5F5F5', borderRadius: '0.75rem' }} />
-                <Area type="monotone" dataKey="value" name="Revenue ($)" stroke="#5B7FFF" strokeWidth={3} fillOpacity={1} fill="url(#r1RevenueGrad)" />
+                <Area type="monotone" dataKey="value" name="Revenue ($)" stroke="#5B7FFF" strokeWidth={3} fillOpacity={1} fill="url(#r1RevenueGradClean)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -298,7 +230,7 @@ export const DashboardPage: React.FC = () => {
             <h3 className="text-xs font-extrabold text-white flex items-center gap-1.5 mb-0.5 truncate">
               <PieIcon className="w-3.5 h-3.5 text-purple-400" /> Leads by Source
             </h3>
-            <p className="text-[10px] text-crm-muted truncate">Acquisition channel breakdown</p>
+            <p className="text-[10px] text-crm-muted truncate">Acquisition breakdown</p>
           </div>
 
           <div className="h-44 w-full my-auto">
