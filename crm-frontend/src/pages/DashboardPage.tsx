@@ -343,22 +343,29 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-12 gap-6">
 
         {/* 1. High Priority Tasks (Span 3, Height 280px) */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-4.5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
-          <div className="flex items-center justify-between">
-            <div className="p-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400">
-              <AlertCircle className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-extrabold text-red-400 bg-red-500/15 border border-red-500/30 px-2 py-0.5 rounded-full">
-              URGENT SLA
-            </span>
-          </div>
-
+        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
           <div>
-            <span className="text-crm-muted text-[10px] font-bold uppercase tracking-wider">High Priority Tasks</span>
-            <div className="text-2xl font-extrabold text-white mt-1">
-              {workQueueList.filter(w => w.priority === 'high' || w.priority === 'urgent').length || 4}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 shadow-sm">
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-crm-muted text-[11px] font-bold uppercase tracking-wider">Priority SLA</h4>
+                  <p className="text-white text-xs font-extrabold">Urgent Tasks</p>
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold text-red-400 bg-red-500/15 border border-red-500/30 px-2 py-0.5 rounded-md">
+                HIGH SLA
+              </span>
             </div>
-            <p className="text-[10px] text-crm-muted mt-1">Urgent follow-ups & customer tickets</p>
+
+            <div className="mt-2">
+              <div className="text-3xl font-extrabold text-white tracking-tight">
+                {workQueueList.filter(w => w.priority === 'high' || w.priority === 'urgent').length || 4}
+              </div>
+              <p className="text-[11px] text-crm-muted mt-1">Urgent follow-ups & customer tickets</p>
+            </div>
           </div>
 
           <button 
@@ -370,22 +377,29 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 2. Open Leads (Span 3, Height 280px) */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-4.5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
-          <div className="flex items-center justify-between">
-            <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400">
-              <Target className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-0.5">
-              <ArrowUpRight className="w-3 h-3" /> +12.5%
-            </span>
-          </div>
-
+        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
           <div>
-            <span className="text-crm-muted text-[10px] font-bold uppercase tracking-wider">Open Leads Funnel</span>
-            <div className="text-2xl font-extrabold text-white mt-1">{kpiData.totalLeads}</div>
-            <p className="text-[10px] text-crm-muted mt-1">
-              {dashboardData?.newLeads || 12} New • {dashboardData?.qualifiedLeads || 8} Qualified
-            </p>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 shadow-sm">
+                  <Target className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-crm-muted text-[11px] font-bold uppercase tracking-wider">Leads Pipeline</h4>
+                  <p className="text-white text-xs font-extrabold">Open Leads</p>
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-md flex items-center gap-0.5">
+                <ArrowUpRight className="w-3 h-3" /> +12.5%
+              </span>
+            </div>
+
+            <div className="mt-2">
+              <div className="text-3xl font-extrabold text-white tracking-tight">{kpiData.totalLeads}</div>
+              <p className="text-[11px] text-crm-muted mt-1">
+                {dashboardData?.newLeads || 12} New • {dashboardData?.qualifiedLeads || 8} Qualified
+              </p>
+            </div>
           </div>
 
           <button 
@@ -397,28 +411,35 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 3. Task Progress (Span 3, Height 280px) */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-4.5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
-          <div className="flex items-center justify-between">
-            <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-              <CheckSquare className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-mono font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-              SLA: 94%
-            </span>
-          </div>
-
+        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
           <div>
-            <span className="text-crm-muted text-[10px] font-bold uppercase tracking-wider">Task Operational SLA</span>
-            <div className="text-xl font-extrabold text-white mt-1">
-              {kpiData.completedTasks} <span className="text-xs text-emerald-400 font-normal">Completed</span>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shadow-sm">
+                  <CheckSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-crm-muted text-[11px] font-bold uppercase tracking-wider">Task SLA</h4>
+                  <p className="text-white text-xs font-extrabold">Task Progress</p>
+                </div>
+              </div>
+              <span className="text-[10px] font-mono font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-md">
+                SLA: 94%
+              </span>
             </div>
-            <div className="w-full bg-crm-surface h-2 rounded-full overflow-hidden border border-crm-border mt-2">
-              <div className="h-full bg-emerald-400 rounded-full w-[85%]" />
+
+            <div className="mt-2">
+              <div className="text-2xl font-extrabold text-white">
+                {kpiData.completedTasks} <span className="text-xs text-emerald-400 font-semibold">Completed</span>
+              </div>
+              <div className="w-full bg-crm-surface h-2 rounded-full overflow-hidden border border-crm-border mt-2">
+                <div className="h-full bg-emerald-400 rounded-full w-[85%]" />
+              </div>
+              <p className="text-[10px] text-crm-muted mt-1.5 flex justify-between">
+                <span>Overdue: <strong className="text-red-400">{kpiData.overdueTasks}</strong></span>
+                <span>Pending: <strong className="text-amber-400">{dashboardData?.pendingTasks ?? 8}</strong></span>
+              </p>
             </div>
-            <p className="text-[10px] text-crm-muted mt-1.5 flex justify-between">
-              <span>Overdue: <strong className="text-red-400">{kpiData.overdueTasks}</strong></span>
-              <span>Pending: <strong className="text-amber-400">{dashboardData?.pendingTasks ?? 8}</strong></span>
-            </p>
           </div>
 
           <button 
@@ -430,24 +451,31 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 4. Deal Pipeline Overview (Span 3, Height 280px) */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-4.5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
-          <div className="flex items-center justify-between">
-            <div className="p-2 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400">
-              <Briefcase className="w-4.5 h-4.5" />
-            </div>
-            <span className="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-0.5">
-              <ArrowUpRight className="w-3 h-3" /> +14.2%
-            </span>
-          </div>
-
+        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[280px]">
           <div>
-            <span className="text-crm-muted text-[10px] font-bold uppercase tracking-wider">Deal Pipeline Overview</span>
-            <div className="text-xl font-extrabold text-white mt-1">
-              {formatCurrency(kpiData.pipelineValue)}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 shadow-sm">
+                  <Briefcase className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-crm-muted text-[11px] font-bold uppercase tracking-wider">Opportunity</h4>
+                  <p className="text-white text-xs font-extrabold">Deal Pipeline</p>
+                </div>
+              </div>
+              <span className="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-md flex items-center gap-0.5">
+                <ArrowUpRight className="w-3 h-3" /> +14.2%
+              </span>
             </div>
-            <p className="text-[10px] text-crm-muted mt-1">
-              {kpiData.totalDeals} Active Deals • Win Rate: <strong className="text-emerald-400">{dashboardData?.dealWinRate || 78.5}%</strong>
-            </p>
+
+            <div className="mt-2">
+              <div className="text-2xl font-extrabold text-white tracking-tight">
+                {formatCurrency(kpiData.pipelineValue)}
+              </div>
+              <p className="text-[11px] text-crm-muted mt-1">
+                {kpiData.totalDeals} Active Deals • Win Rate: <strong className="text-emerald-400">{dashboardData?.dealWinRate || 78.5}%</strong>
+              </p>
+            </div>
           </div>
 
           <button 
