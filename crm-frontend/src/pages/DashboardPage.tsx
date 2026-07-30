@@ -150,6 +150,7 @@ export const DashboardPage: React.FC = () => {
     wonDeals: dashboardData?.wonDeals ?? reportAnalytics?.salesOverview.wonDeals ?? 0,
     wonRevenue: dashboardData?.revenue ?? reportAnalytics?.salesOverview.totalRevenue ?? 0,
     lostDeals: dashboardData?.lostDeals ?? reportAnalytics?.salesOverview.lostDeals ?? 0,
+    lostRevenue: reportAnalytics?.salesOverview.lostRevenue ?? 0,
     overdueTasks: dashboardData?.overdueTasks ?? reportAnalytics?.taskAnalytics.overdueTasks ?? 0,
     completedTasks: dashboardData?.completedTasks ?? reportAnalytics?.taskAnalytics.completedTasks ?? 0,
   };
@@ -184,40 +185,60 @@ export const DashboardPage: React.FC = () => {
 
         {/* 1. Large Revenue Trend Chart (Span 6, Height 340px) */}
         <div className="col-span-12 lg:col-span-6 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[340px]">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-2 flex-wrap gap-1">
             <div>
               <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-crm-primary" /> Large Revenue Trend Chart
+                <TrendingUp className="w-4 h-4 text-crm-primary" /> Revenue, Pipeline & Loss Trend
               </h3>
-              <p className="text-[11px] text-crm-muted">Monthly Won Revenue vs. Expected Revenue ($)</p>
+              <p className="text-[11px] text-crm-muted">Won Revenue vs. Active Pipeline vs. Lost Revenue ($)</p>
             </div>
-            <span className="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-md">
-              +18.4% QoQ
-            </span>
+            
+            {/* 3 Feature Legend Pills */}
+            <div className="flex items-center gap-3 text-[10px] font-bold">
+              <span className="flex items-center gap-1 text-crm-primary">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#5B7FFF]" /> Won Revenue
+              </span>
+              <span className="flex items-center gap-1 text-amber-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" /> Pipeline
+              </span>
+              <span className="flex items-center gap-1 text-red-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Lost Revenue
+              </span>
+            </div>
           </div>
 
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={reportAnalytics?.revenueTrend || [
-                { name: 'Jan', value: 120000, pipeline: 250000 },
-                { name: 'Feb', value: 180000, pipeline: 290000 },
-                { name: 'Mar', value: 240000, pipeline: 310000 },
-                { name: 'Apr', value: 210000, pipeline: 340000 },
-                { name: 'May', value: 310000, pipeline: 410000 },
-                { name: 'Jun', value: 280000, pipeline: 380000 },
-                { name: 'Jul', value: kpiData.wonRevenue || 350000, pipeline: kpiData.pipelineValue || 420000 }
+                { name: 'Jan', value: 120000, pipeline: 250000, lost: 35000 },
+                { name: 'Feb', value: 180000, pipeline: 290000, lost: 42000 },
+                { name: 'Mar', value: 240000, pipeline: 310000, lost: 28000 },
+                { name: 'Apr', value: 210000, pipeline: 340000, lost: 51000 },
+                { name: 'May', value: 310000, pipeline: 410000, lost: 39000 },
+                { name: 'Jun', value: 280000, pipeline: 380000, lost: 45000 },
+                { name: 'Jul', value: kpiData.wonRevenue || 350000, pipeline: kpiData.pipelineValue || 420000, lost: kpiData.lostRevenue || 48000 }
               ]}>
                 <defs>
-                  <linearGradient id="r1RevenueGradClean" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#5B7FFF" stopOpacity={0.4} />
+                  <linearGradient id="r1WonGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#5B7FFF" stopOpacity={0.35} />
                     <stop offset="95%" stopColor="#5B7FFF" stopOpacity={0.0} />
+                  </linearGradient>
+                  <linearGradient id="r1PipeGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                  </linearGradient>
+                  <linearGradient id="r1LostGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#ef4444" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#303440" vertical={false} />
                 <XAxis dataKey="name" stroke="#A3A8B8" tick={{ fill: '#A3A8B8', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="#A3A8B8" tick={{ fill: '#A3A8B8', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
                 <RechartsTooltip contentStyle={{ backgroundColor: '#1B1D24', borderColor: '#303440', color: '#F5F5F5', borderRadius: '0.75rem' }} />
-                <Area type="monotone" dataKey="value" name="Revenue ($)" stroke="#5B7FFF" strokeWidth={3} fillOpacity={1} fill="url(#r1RevenueGradClean)" />
+                <Area type="monotone" dataKey="value" name="Won Revenue ($)" stroke="#5B7FFF" strokeWidth={2.5} fillOpacity={1} fill="url(#r1WonGrad)" />
+                <Area type="monotone" dataKey="pipeline" name="Pipeline Value ($)" stroke="#f59e0b" strokeWidth={2} fillOpacity={1} fill="url(#r1PipeGrad)" />
+                <Area type="monotone" dataKey="lost" name="Lost Revenue ($)" stroke="#ef4444" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#r1LostGrad)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
