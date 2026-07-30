@@ -195,11 +195,11 @@ export const DashboardPage: React.FC = () => {
             
             {/* 3 Feature Legend Pills */}
             <div className="flex items-center gap-3 text-[10px] font-bold">
-              <span className="flex items-center gap-1 text-crm-primary">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#5B7FFF]" /> Won Revenue
+              <span className="flex items-center gap-1 text-emerald-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" /> Won Revenue
               </span>
-              <span className="flex items-center gap-1 text-amber-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" /> Pipeline
+              <span className="flex items-center gap-1 text-blue-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" /> Pipeline
               </span>
               <span className="flex items-center gap-1 text-red-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Lost Revenue
@@ -220,12 +220,12 @@ export const DashboardPage: React.FC = () => {
               ]}>
                 <defs>
                   <linearGradient id="r1WonGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#5B7FFF" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#5B7FFF" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="r1PipeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="r1LostGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#ef4444" stopOpacity={0.25} />
@@ -236,8 +236,8 @@ export const DashboardPage: React.FC = () => {
                 <XAxis dataKey="name" stroke="#A3A8B8" tick={{ fill: '#A3A8B8', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="#A3A8B8" tick={{ fill: '#A3A8B8', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v}`} />
                 <RechartsTooltip contentStyle={{ backgroundColor: '#1B1D24', borderColor: '#303440', color: '#F5F5F5', borderRadius: '0.75rem' }} />
-                <Area type="monotone" dataKey="value" name="Won Revenue ($)" stroke="#5B7FFF" strokeWidth={2.5} fillOpacity={1} fill="url(#r1WonGrad)" />
-                <Area type="monotone" dataKey="pipeline" name="Pipeline Value ($)" stroke="#f59e0b" strokeWidth={2} fillOpacity={1} fill="url(#r1PipeGrad)" />
+                <Area type="monotone" dataKey="value" name="Won Revenue ($)" stroke="#10b981" strokeWidth={2.5} fillOpacity={1} fill="url(#r1WonGrad)" />
+                <Area type="monotone" dataKey="pipeline" name="Pipeline Value ($)" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#r1PipeGrad)" />
                 <Area type="monotone" dataKey="lost" name="Lost Revenue ($)" stroke="#ef4444" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#r1LostGrad)" />
               </AreaChart>
             </ResponsiveContainer>
