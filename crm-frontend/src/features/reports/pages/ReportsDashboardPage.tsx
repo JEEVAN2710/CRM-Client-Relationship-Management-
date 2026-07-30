@@ -9,7 +9,7 @@ import { DistributionPieChart } from '../components/DistributionPieChart';
 import { BarDistributionChart } from '../components/BarDistributionChart';
 import { LeaderboardTable } from '../components/LeaderboardTable';
 import { 
-  TrendingUp, TrendingDown, Users, Target, CheckCircle, XCircle, Briefcase, Activity, 
+  TrendingUp, TrendingDown, Users, Target, CheckCircle, XCircle, 
   DollarSign, Percent, UserCheck, Calendar
 } from 'lucide-react';
 
