@@ -1,0 +1,35 @@
+package com.crm.backend.contact.dto;
+
+import com.crm.backend.contact.entity.ContactStatus;
+import com.crm.backend.contact.entity.PreferredCommunication;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+/**
+ * Lightweight summary response DTO for list and search endpoints.
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ContactSummaryResponse {
+
+    private Long id;
+    private String contactCode;
+    private String firstName;
+    private String lastName;
+    private String designation;
+    private String department;
+    private String email;
+    private String phone;
+    private PreferredCommunication preferredCommunication;
+    private boolean isPrimary;
+    private ContactStatus status;
+
+    /** Parent Customer summary */
+    private Long customerId;
+    private String companyName;
+
+    private LocalDateTime createdAt;
+}
