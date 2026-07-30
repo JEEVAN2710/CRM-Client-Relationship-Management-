@@ -7,7 +7,6 @@ import {
   ArrowUpRight, 
   BarChart3, 
   Activity, 
-  HeartPulse, 
   PieChart as PieIcon, 
   CheckSquare,
   AlertCircle,
@@ -179,12 +178,12 @@ export const DashboardPage: React.FC = () => {
 
       {/* ========================================================= */}
       {/* ROW 1 (FIXED HEIGHT ~340PX - STARTS IMMEDIATELY AT TOP) */}
-      {/* Large Revenue Trend Chart | Leads by Source | Latest Deals Table | Business Health Score */}
+      {/* Large Revenue Trend Chart | Leads by Source | Latest Deals Table */}
       {/* ========================================================= */}
       <div className="grid grid-cols-12 gap-6">
 
-        {/* 1. Large Revenue Trend Chart (Span 5, Height 340px) */}
-        <div className="col-span-12 lg:col-span-5 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[340px]">
+        {/* 1. Large Revenue Trend Chart (Span 6, Height 340px) */}
+        <div className="col-span-12 lg:col-span-6 crm-card p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[340px]">
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
@@ -224,8 +223,8 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 2. Leads by Source (Span 2, Height 340px) */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-2 crm-card p-4 sm:p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[340px]">
+        {/* 2. Leads by Source (Span 3, Height 340px) */}
+        <div className="col-span-12 sm:col-span-6 lg:col-span-3 crm-card p-4 sm:p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[340px]">
           <div>
             <h3 className="text-xs font-extrabold text-white flex items-center gap-1.5 mb-0.5 truncate">
               <PieIcon className="w-3.5 h-3.5 text-purple-400" /> Leads by Source
@@ -310,39 +309,6 @@ export const DashboardPage: React.FC = () => {
                 )}
               </tbody>
             </table>
-          </div>
-        </div>
-
-        {/* 4. Business Health Score (Span 2, Height 340px) */}
-        <div className="col-span-12 sm:col-span-6 lg:col-span-2 crm-card p-4 sm:p-5 bg-[#20232B] border border-crm-border rounded-2xl shadow-xl flex flex-col justify-between h-[340px]">
-          <div>
-            <h3 className="text-xs font-extrabold text-white flex items-center gap-1.5 mb-0.5 truncate">
-              <HeartPulse className="w-3.5 h-3.5 text-emerald-400" /> Business Health
-            </h3>
-            <p className="text-[10px] text-crm-muted truncate">Executive SLA scorecard</p>
-          </div>
-
-          <div className="my-auto text-center">
-            <div className="inline-flex items-center justify-center p-3.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 mb-2">
-              <span className="text-xl font-black">88</span>
-              <span className="text-xs font-bold text-slate-300">/100</span>
-            </div>
-            <span className="block text-xs font-extrabold text-emerald-400 uppercase tracking-wider">HEALTHY STATE</span>
-          </div>
-
-          <div className="space-y-2 border-t border-crm-border/60 pt-2 text-[10px]">
-            <div className="flex justify-between items-center text-crm-muted">
-              <span>Pipeline:</span>
-              <strong className="text-emerald-400 font-bold">3.8x Healthy</strong>
-            </div>
-            <div className="flex justify-between items-center text-crm-muted">
-              <span>Task SLA:</span>
-              <strong className="text-emerald-400 font-bold">94% On-Time</strong>
-            </div>
-            <div className="flex justify-between items-center text-crm-muted">
-              <span>Churn Rate:</span>
-              <strong className="text-emerald-400 font-bold">1.2% Low</strong>
-            </div>
           </div>
         </div>
 
