@@ -6,3 +6,5 @@ public enum Severity {
     WARNING,
     ERROR
 }
+
+

@@ -17,3 +17,5 @@ public class UserSearchCriteria {
     private Role role;
     private Boolean status;
 }
+
+

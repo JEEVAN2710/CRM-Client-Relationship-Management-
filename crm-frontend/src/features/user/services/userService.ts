@@ -20,7 +20,7 @@ export const getRoleBadgeVariant = (role: UserRole) => {
   switch (role) {
     case 'ADMIN':
       return 'purple';
-    case 'MANAGER':
+    case 'SALES_MANAGER':
       return 'info';
     case 'SALES':
       return 'amber';
@@ -40,3 +40,4 @@ export const getUserStatusLabel = (enabled: boolean, isDeleted: boolean) => {
   if (isDeleted) return 'Deleted';
   return enabled ? 'Active' : 'Inactive';
 };
+

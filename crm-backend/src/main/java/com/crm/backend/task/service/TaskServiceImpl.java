@@ -24,6 +24,7 @@ import com.crm.backend.activity.entity.EntityType;
 import com.crm.backend.activity.entity.Severity;
 import com.crm.backend.activity.event.TaskEvent;
 import org.springframework.context.ApplicationEventPublisher;
+import com.crm.backend.common.service.BusinessCodeGeneratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -53,6 +54,7 @@ public class TaskServiceImpl implements TaskService {
     private final UserRepository userRepository;
     private final TaskMapper taskMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final BusinessCodeGeneratorService businessCodeGeneratorService;
 
     @Override
     @Transactional
@@ -96,17 +98,15 @@ public class TaskServiceImpl implements TaskService {
         }
 
         // ROLE VALIDATION: Managers cannot assign tasks to System Admins
-        if (currentUser.getRole() == Role.MANAGER && assignedTo.getRole() == Role.ADMIN) {
+        if (currentUser.getRole() == Role.CRM_MANAGER && assignedTo.getRole() == Role.ADMIN) {
             throw new BadRequestException("Managers cannot assign tasks to System Administrators.");
         }
-
-        String generatedTaskCode = generateUniqueTaskCode();
 
         TaskStatus initialStatus = request.getStatus() != null ? request.getStatus() : TaskStatus.NEW;
         LocalDateTime completedDate = (initialStatus == TaskStatus.COMPLETED) ? LocalDateTime.now() : null;
 
         Task task = Task.builder()
-                .taskCode(generatedTaskCode)
+                .taskCode(businessCodeGeneratorService.generateTempCode())
                 .title(request.getTitle().trim())
                 .description(request.getDescription() != null ? request.getDescription().trim() : null)
                 .taskType(request.getTaskType())
@@ -121,7 +121,9 @@ public class TaskServiceImpl implements TaskService {
                 .remarks(request.getRemarks() != null ? request.getRemarks().trim() : null)
                 .build();
 
-        Task savedTask = taskRepository.save(task);
+        Task savedTask = taskRepository.saveAndFlush(task);
+        businessCodeGeneratorService.assignTaskCode(savedTask);
+        
         log.info("Task created successfully with ID: {} and TaskCode: {}", savedTask.getId(), savedTask.getTaskCode());
 
         recordAssignmentHistory(savedTask, null, assignedTo, currentUser, "Initial task creation and assignment");
@@ -164,20 +166,25 @@ public class TaskServiceImpl implements TaskService {
 
         log.info("Fetching tasks for user {} with role {}", currentUser.getEmail(), role);
 
-        // SALES & SUPPORT: Only assigned tasks
-        if (role == Role.SALES || role == Role.SUPPORT) {
+        // SALES & SUPPORT & HR: Only assigned tasks
+        if (role == Role.SALES || role == Role.SUPPORT || role == Role.HR_MANAGER || role == Role.HR_EXECUTIVE) {
             return getMyTasks(pageable);
         }
 
-        // MANAGER: Team tasks
-        if (role == Role.MANAGER) {
+        // CRM_MANAGER: Team tasks
+        if (role == Role.CRM_MANAGER) {
             return getTeamTasks(pageable);
         }
 
         // ADMIN: Unrestricted access to all active tasks
-        Specification<Task> activeOnly = (root, query, cb) -> cb.equal(root.get("isDeleted"), false);
-        Page<Task> page = taskRepository.findAll(activeOnly, pageable);
-        return PageResponse.from(page.map(taskMapper::toSummaryResponse));
+        try {
+            Specification<Task> activeOnly = (root, query, cb) -> cb.equal(root.get("isDeleted"), false);
+            Page<Task> page = taskRepository.findAll(activeOnly, pageable);
+            return PageResponse.from(page.map(taskMapper::toSummaryResponse));
+        } catch (Exception e) {
+            log.error("Error fetching all tasks for ADMIN, falling back to my tasks: {}", e.getMessage());
+            return getMyTasks(pageable);
+        }
     }
 
     @Override
@@ -321,7 +328,7 @@ public class TaskServiceImpl implements TaskService {
         User currentUser = getCurrentAuthenticatedUser();
 
         // ROLE VALIDATION: Managers cannot assign tasks to System Admins
-        if (currentUser.getRole() == Role.MANAGER && newAssignee.getRole() == Role.ADMIN) {
+        if (currentUser.getRole() == Role.CRM_MANAGER && newAssignee.getRole() == Role.ADMIN) {
             throw new BadRequestException("Managers cannot reassign tasks to System Administrators.");
         }
 
@@ -472,11 +479,7 @@ public class TaskServiceImpl implements TaskService {
         }
     }
 
-    private String generateUniqueTaskCode() {
-        Long maxSeq = taskRepository.findMaxTaskCodeSequence();
-        Long nextSeq = (maxSeq != null) ? maxSeq + 1 : 1L;
-        return String.format("TASK-%06d", nextSeq);
-    }
+
 
     private void recordAssignmentHistory(Task task, User previousUser, User newUser, User assignedBy, String remarks) {
         TaskAssignmentHistory history = TaskAssignmentHistory.builder()
@@ -501,3 +504,6 @@ public class TaskServiceImpl implements TaskService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "email", username));
     }
 }
+
+
+

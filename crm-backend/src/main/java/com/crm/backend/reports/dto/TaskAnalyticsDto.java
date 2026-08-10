@@ -16,3 +16,5 @@ public class TaskAnalyticsDto {
     private Long overdueTasks;
     private Double completionRate;
 }
+
+

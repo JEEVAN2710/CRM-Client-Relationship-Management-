@@ -24,7 +24,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   const endItem = Math.min((currentPage + 1) * pageSize, totalElements);
 
   return (
-    <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-slate-800 bg-slate-900/40 rounded-b-xl text-xs text-slate-400">
+    <div className="flex flex-col md:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-crm-border bg-crm-bg/40 rounded-b-xl text-xs text-crm-muted">
       {/* Rows per page & Count Summary */}
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-2">
@@ -32,7 +32,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="bg-slate-900 border border-slate-800 text-slate-200 rounded px-2 py-1 focus:outline-none focus:border-brand-500 cursor-pointer"
+            className="bg-crm-bg border border-crm-border text-crm-text rounded px-2 py-1 focus:outline-none focus:border-brand-500 cursor-pointer"
           >
             {pageSizeOptions.map((option) => (
               <option key={option} value={option}>
@@ -42,9 +42,9 @@ export const Pagination: React.FC<PaginationProps> = ({
           </select>
         </div>
         <span>
-          Showing <span className="font-semibold text-slate-200">{startItem}</span> to{' '}
-          <span className="font-semibold text-slate-200">{endItem}</span> of{' '}
-          <span className="font-semibold text-slate-200">{totalElements}</span> entries
+          Showing <span className="font-semibold text-crm-text">{startItem}</span> to{' '}
+          <span className="font-semibold text-crm-text">{endItem}</span> of{' '}
+          <span className="font-semibold text-crm-text">{totalElements}</span> entries
         </span>
       </div>
 
@@ -53,20 +53,20 @@ export const Pagination: React.FC<PaginationProps> = ({
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 0}
-          className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-lg border border-crm-border bg-crm-bg text-crm-text hover:bg-crm-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           title="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <span className="px-3 py-1 bg-slate-900 border border-slate-800 text-slate-200 rounded-lg font-medium">
+        <span className="px-3 py-1 bg-crm-bg border border-crm-border text-crm-text rounded-lg font-medium">
           Page {currentPage + 1} of {Math.max(totalPages, 1)}
         </span>
 
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages - 1 || totalPages === 0}
-          className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="p-1.5 rounded-lg border border-crm-border bg-crm-bg text-crm-text hover:bg-crm-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           title="Next Page"
         >
           <ChevronRight className="w-4 h-4" />

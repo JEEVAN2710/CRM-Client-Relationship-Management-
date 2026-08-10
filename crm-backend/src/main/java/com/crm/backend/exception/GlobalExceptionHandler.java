@@ -10,6 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -177,6 +178,31 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handles DataIntegrityViolationException (HTTP 409 Conflict).
+     *
+     * @param ex      the exception instance
+     * @param request the HTTP request instance
+     * @return a structured error response with HTTP 409 status
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.error("Data Integrity Violation [URI: {}]: {}", request.getRequestURI(), ex.getMessage());
+        bufferedErrorLogger.logError(ex, request);
+
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .success(false)
+                .status(HttpStatus.CONFLICT.value())
+                .error(HttpStatus.CONFLICT.getReasonPhrase())
+                .message("A unique business code could not be generated.")
+                .errorCode("BUSINESS_CODE_DUPLICATE")
+                .path(request.getRequestURI())
+                .timestamp(LocalDateTime.now())
+                .build();
+        return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
+    }
+
+    /**
      * Uncaught fallback handler for all general runtime exceptions (HTTP 500 Internal Server Error).
      *
      * @param ex      the unexpected exception
@@ -187,18 +213,23 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGlobalException(
             Exception ex, HttpServletRequest request) {
         log.error("Unhandled Global Exception [URI: {}]: ", request.getRequestURI(), ex);
-        try {
-            java.nio.file.Files.writeString(java.nio.file.Paths.get("logs/error.txt"), ex.getMessage() + "\n" + java.util.Arrays.toString(ex.getStackTrace()), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-        } catch (Exception ignored) {}
         bufferedErrorLogger.logError(ex, request);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(ex.getMessage()).append(" | ");
+        for (StackTraceElement e : ex.getStackTrace()) {
+            sb.append(e.toString()).append(" | ");
+        }
 
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
                 .error(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase())
-                .message("An unexpected error occurred. Please contact support.")
+                .message(sb.toString())
                 .path(request.getRequestURI())
                 .timestamp(LocalDateTime.now())
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
+
+

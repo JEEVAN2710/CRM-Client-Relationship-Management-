@@ -11,6 +11,7 @@ import com.crm.backend.auth.repository.UserRepository;
 import com.crm.backend.auth.entity.Role;
 import com.crm.backend.auth.entity.User;
 import jakarta.persistence.criteria.Predicate;
+import com.crm.backend.common.service.BusinessCodeGeneratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -26,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Service
+@Service("activityService")
 @RequiredArgsConstructor
 @Slf4j
 public class ActivityServiceImpl implements ActivityService {
@@ -34,6 +35,7 @@ public class ActivityServiceImpl implements ActivityService {
     private final ActivityRepository activityRepository;
     private final ActivityMapper activityMapper;
     private final UserRepository userRepository;
+    private final @org.springframework.context.annotation.Lazy BusinessCodeGeneratorService businessCodeGeneratorService;
 
     private User getCurrentAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -43,9 +45,7 @@ public class ActivityServiceImpl implements ActivityService {
         return null; // For automated system events
     }
 
-    private String generateActivityCode() {
-        return "ACT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-    }
+
 
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
@@ -53,7 +53,7 @@ public class ActivityServiceImpl implements ActivityService {
         log.debug("Recording activity for {} {}", request.getEntityType(), request.getEntityId());
         try {
             Activity activity = activityMapper.toEntity(request);
-            activity.setActivityCode(generateActivityCode());
+            activity.setActivityCode(businessCodeGeneratorService.generateTempCode());
             
             // If user isn't provided, try to extract from context
             if (activity.getPerformedByUserId() == null) {
@@ -66,7 +66,8 @@ public class ActivityServiceImpl implements ActivityService {
                 }
             }
 
-            activityRepository.save(activity);
+            Activity savedActivity = activityRepository.saveAndFlush(activity);
+            businessCodeGeneratorService.assignActivityCode(savedActivity);
         } catch (Exception e) {
             log.error("Failed to record activity: {}", e.getMessage());
             // We catch exception so that main business logic doesn't rollback if timeline fails
@@ -79,10 +80,17 @@ public class ActivityServiceImpl implements ActivityService {
         User currentUser = getCurrentAuthenticatedUser();
         Page<Activity> page = activityRepository.findAll((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (currentUser != null && currentUser.getRole() == Role.SALES) {
-                // Simplified RBAC for global timeline: Sales see their own activities.
-                // A full implementation would require complex subqueries to check entity ownership.
-                predicates.add(cb.equal(root.get("performedByUserId"), currentUser.getId()));
+            if (currentUser != null) {
+                if (currentUser.getRole() == Role.ADMIN) {
+                    // all activities
+                } else if (currentUser.getRole() == Role.HR_MANAGER || currentUser.getRole() == Role.HR_EXECUTIVE) {
+                    predicates.add(root.get("entityType").in(EntityType.EMPLOYEE, EntityType.HR_WORK_QUEUE));
+                } else if (currentUser.getRole() == Role.CRM_MANAGER || currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
+                    predicates.add(cb.not(root.get("entityType").in(EntityType.EMPLOYEE, EntityType.HR_WORK_QUEUE)));
+                    if (currentUser.getRole() == Role.SALES) {
+                        predicates.add(cb.equal(root.get("performedByUserId"), currentUser.getId()));
+                    }
+                }
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         }, pageable);
@@ -119,8 +127,17 @@ public class ActivityServiceImpl implements ActivityService {
         Page<Activity> page = activityRepository.findAll((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             
-            if (currentUser != null && currentUser.getRole() == Role.SALES) {
-                predicates.add(cb.equal(root.get("performedByUserId"), currentUser.getId()));
+            if (currentUser != null) {
+                if (currentUser.getRole() == Role.ADMIN) {
+                    // all activities
+                } else if (currentUser.getRole() == Role.HR_MANAGER || currentUser.getRole() == Role.HR_EXECUTIVE) {
+                    predicates.add(root.get("entityType").in(EntityType.EMPLOYEE, EntityType.HR_WORK_QUEUE));
+                } else if (currentUser.getRole() == Role.CRM_MANAGER || currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
+                    predicates.add(cb.not(root.get("entityType").in(EntityType.EMPLOYEE, EntityType.HR_WORK_QUEUE)));
+                    if (currentUser.getRole() == Role.SALES) {
+                        predicates.add(cb.equal(root.get("performedByUserId"), currentUser.getId()));
+                    }
+                }
             }
             
             if (queryStr != null && !queryStr.trim().isEmpty()) {
@@ -163,3 +180,5 @@ public class ActivityServiceImpl implements ActivityService {
                 .build();
     }
 }
+
+

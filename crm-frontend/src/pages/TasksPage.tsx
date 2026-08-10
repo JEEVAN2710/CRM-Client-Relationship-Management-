@@ -87,6 +87,8 @@ export const TasksPage: React.FC = () => {
     estimatedHours: '8',
     actualHours: '0',
     remarks: '',
+    customerId: '',
+    assignedToId: '',
   });
 
   // ── View Modal (for Sales/Support to inspect their task) ──────────────────
@@ -118,9 +120,10 @@ export const TasksPage: React.FC = () => {
       let endpoint = '/api/tasks/my';
       if (userRole === 'ADMIN') {
         endpoint = '/api/tasks';
-      } else if (userRole === 'MANAGER') {
+      } else if (userRole === 'CRM_MANAGER') {
         endpoint = '/api/tasks/team';
       } else {
+        // SALES, SUPPORT, HR_MANAGER, HR_EXECUTIVE → own tasks
         endpoint = '/api/tasks/my';
       }
 
@@ -175,18 +178,20 @@ export const TasksPage: React.FC = () => {
     }
 
     try {
-      const userRes = await api.get('/api/users', { params: { page: 0, size: 100 } });
-      const usrContent = userRes.data?.data?.content || [];
-      
-      // Prevent managers from assigning tasks to Admins
-      const filteredUsers = userRole === 'MANAGER'
-        ? usrContent.filter((u: any) => u.role !== 'ADMIN')
-        : usrContent;
+      if (userRole === 'ADMIN' || userRole === 'SALES_MANAGER') {
+        const userRes = await api.get('/api/users', { params: { page: 0, size: 100 } });
+        const usrContent = userRes.data?.data?.content || [];
+        
+        // Prevent managers from assigning tasks to Admins
+        const filteredUsers = userRole === 'SALES_MANAGER'
+          ? usrContent.filter((u: any) => u.role !== 'ADMIN')
+          : usrContent;
 
-      usrs = filteredUsers.map((u: any) => ({
-        id: u.id,
-        name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email,
-      }));
+        usrs = filteredUsers.map((u: any) => ({
+          id: u.id,
+          name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email,
+        }));
+      }
     } catch (e) {
       usrs = [{ id: 1, name: 'Assigned User' }];
     }
@@ -257,6 +262,8 @@ export const TasksPage: React.FC = () => {
       estimatedHours: task.estimatedHours != null ? String(task.estimatedHours) : '0',
       actualHours: task.actualHours != null ? String(task.actualHours) : '0',
       remarks: task.remarks || '',
+      customerId: task.customerId != null ? String(task.customerId) : '',
+      assignedToId: task.assignedToId != null ? String(task.assignedToId) : '',
     });
     setIsEditModalOpen(true);
   };
@@ -280,6 +287,8 @@ export const TasksPage: React.FC = () => {
         estimatedHours: parseFloat(editFormData.estimatedHours) || 0,
         actualHours: parseFloat(editFormData.actualHours) || 0,
         remarks: editFormData.remarks.trim() || null,
+        customerId: Number(editFormData.customerId) || null,
+        assignedToId: Number(editFormData.assignedToId) || null,
       };
 
       await api.put(`/api/tasks/${editingTask.id}`, payload);
@@ -377,7 +386,7 @@ export const TasksPage: React.FC = () => {
       header: 'Task Title',
       cell: ({ row }) => (
         <div>
-          <p className="font-medium text-white truncate max-w-xs">{row.original.title}</p>
+          <p className="font-medium text-crm-text truncate max-w-xs">{row.original.title}</p>
           {row.original.description && (
             <p className="text-xs text-crm-muted truncate max-w-xs">{row.original.description}</p>
           )}
@@ -393,7 +402,7 @@ export const TasksPage: React.FC = () => {
           <span
             className={clsx(
               'px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider',
-              status === 'NEW' && 'bg-slate-700 text-slate-300',
+              status === 'NEW' && 'bg-crm-border text-crm-text',
               status === 'ASSIGNED' && 'bg-blue-500/15 text-blue-400',
               status === 'IN_PROGRESS' && 'bg-purple-500/15 text-purple-400',
               status === 'ON_HOLD' && 'bg-amber-500/15 text-amber-400',
@@ -415,7 +424,7 @@ export const TasksPage: React.FC = () => {
           <span
             className={clsx(
               'px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider',
-              priority === 'LOW' && 'bg-slate-700 text-slate-300',
+              priority === 'LOW' && 'bg-crm-border text-crm-text',
               priority === 'MEDIUM' && 'bg-yellow-500/15 text-yellow-500',
               priority === 'HIGH' && 'bg-orange-500/15 text-orange-500',
               priority === 'URGENT' && 'bg-red-500/15 text-red-500'
@@ -458,7 +467,7 @@ export const TasksPage: React.FC = () => {
       header: '',
       cell: ({ row }) => {
         const task = row.original;
-        const canEditDelete = userRole === 'ADMIN' || userRole === 'MANAGER';
+        const canEditDelete = userRole === 'ADMIN' || userRole === 'SALES_MANAGER';
         const canUpdateStatus = userRole === 'SALES' || userRole === 'SUPPORT';
 
         return (
@@ -488,7 +497,7 @@ export const TasksPage: React.FC = () => {
               <button
                 title="Edit Task"
                 onClick={() => openEditModal(task)}
-                className="p-1.5 text-crm-muted hover:text-white rounded hover:bg-crm-surface transition-colors"
+                className="p-1.5 text-crm-muted hover:text-crm-text rounded hover:bg-crm-surface transition-colors"
               >
                 <Edit2 className="w-4 h-4" />
               </button>
@@ -525,7 +534,7 @@ export const TasksPage: React.FC = () => {
 
   // ── shared input/select classes ────────────────────────────────────────────
   const inputCls =
-    'w-full bg-crm-surface border border-crm-border rounded-lg px-3 py-2 text-sm text-white focus:border-crm-primary focus:outline-none';
+    'w-full bg-crm-surface border border-crm-border rounded-lg px-3 py-2 text-sm text-crm-text focus:border-crm-primary focus:outline-none';
   const labelCls = 'block text-xs font-semibold text-crm-muted uppercase mb-1';
 
   return (
@@ -533,14 +542,14 @@ export const TasksPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-1">Tasks</h1>
+          <h1 className="text-2xl font-bold text-crm-text mb-1">Tasks</h1>
           <p className="text-crm-muted text-sm">
             {userRole === 'ADMIN' && 'Organization-wide tasks management'}
-            {userRole === 'MANAGER' && 'Team assigned tasks & work items'}
+            {userRole === 'SALES_MANAGER' && 'Team assigned tasks & work items'}
             {(userRole === 'SALES' || userRole === 'SUPPORT') && 'My assigned tasks'}
           </p>
         </div>
-        {(userRole === 'ADMIN' || userRole === 'MANAGER') && (
+        {(userRole === 'ADMIN' || userRole === 'SALES_MANAGER') && (
           <button
             onClick={openCreateModal}
             className="bg-crm-primary hover:bg-crm-primary-hover text-white flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors shadow-lg shadow-crm-primary/20"
@@ -561,7 +570,7 @@ export const TasksPage: React.FC = () => {
               value={globalFilter ?? ''}
               onChange={e => setGlobalFilter(e.target.value)}
               placeholder="Search tasks..."
-              className="w-full bg-crm-surface border border-crm-border rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder:text-crm-muted focus:outline-none focus:border-crm-primary transition-colors"
+              className="w-full bg-crm-surface border border-crm-border rounded-lg pl-9 pr-4 py-2 text-sm text-crm-text placeholder:text-crm-muted focus:outline-none focus:border-crm-primary transition-colors"
             />
           </div>
         </div>
@@ -609,7 +618,7 @@ export const TasksPage: React.FC = () => {
                       <div className="flex flex-col items-center justify-center gap-4 py-20 text-crm-muted">
                         <ClipboardList className="w-14 h-14 opacity-20" />
                         <div className="text-center">
-                          <p className="font-semibold text-white text-base mb-1">No tasks found</p>
+                          <p className="font-semibold text-crm-text text-base mb-1">No tasks found</p>
                           <p className="text-sm">No active tasks exist for your role view.</p>
                         </div>
                       </div>
@@ -672,8 +681,8 @@ export const TasksPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="crm-card w-full max-w-lg p-6 relative flex flex-col gap-4 border border-crm-border shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-crm-border pb-3">
-              <h3 className="text-lg font-bold text-white">Create New Task</h3>
-              <button onClick={() => setIsCreateModalOpen(false)} className="text-crm-muted hover:text-white p-1 rounded-lg">
+              <h3 className="text-lg font-bold text-crm-text">Create New Task</h3>
+              <button onClick={() => setIsCreateModalOpen(false)} className="text-crm-muted hover:text-crm-text p-1 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -693,7 +702,7 @@ export const TasksPage: React.FC = () => {
 
               <div>
                 <label className={labelCls}>Description</label>
-                <textarea
+                <textarea maxLength={500}
                   rows={2}
                   value={createFormData.description}
                   onChange={e => setCreateFormData({ ...createFormData, description: e.target.value })}
@@ -810,7 +819,7 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-white"
+                  className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-crm-text"
                 >
                   Cancel
                 </button>
@@ -835,12 +844,12 @@ export const TasksPage: React.FC = () => {
           <div className="crm-card w-full max-w-lg p-6 relative flex flex-col gap-4 border border-crm-border shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-crm-border pb-3">
               <div>
-                <h3 className="text-lg font-bold text-white">Edit Task</h3>
+                <h3 className="text-lg font-bold text-crm-text">Edit Task</h3>
                 <p className="text-xs text-crm-muted mt-0.5">{editingTask.taskCode}</p>
               </div>
               <button
                 onClick={() => { setIsEditModalOpen(false); setEditingTask(null); }}
-                className="text-crm-muted hover:text-white p-1 rounded-lg"
+                className="text-crm-muted hover:text-crm-text p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -860,7 +869,7 @@ export const TasksPage: React.FC = () => {
 
               <div>
                 <label className={labelCls}>Description</label>
-                <textarea
+                <textarea maxLength={500}
                   rows={2}
                   value={editFormData.description}
                   onChange={e => setEditFormData({ ...editFormData, description: e.target.value })}
@@ -934,6 +943,35 @@ export const TasksPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
+                  <label className={labelCls}>Related Customer</label>
+                  <select
+                    value={editFormData.customerId}
+                    onChange={e => setEditFormData({ ...editFormData, customerId: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">None</option>
+                    {customers.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>Assign To</label>
+                  <select
+                    value={editFormData.assignedToId}
+                    onChange={e => setEditFormData({ ...editFormData, assignedToId: e.target.value })}
+                    className={inputCls}
+                  >
+                    <option value="">Unassigned</option>
+                    {users.map(u => (
+                      <option key={u.id} value={u.id}>{u.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
                   <label className={labelCls}>Estimated Hours</label>
                   <input
                     type="number"
@@ -948,7 +986,7 @@ export const TasksPage: React.FC = () => {
 
               <div>
                 <label className={labelCls}>Remarks</label>
-                <textarea
+                <textarea maxLength={500}
                   rows={2}
                   value={editFormData.remarks}
                   onChange={e => setEditFormData({ ...editFormData, remarks: e.target.value })}
@@ -961,7 +999,7 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsEditModalOpen(false); setEditingTask(null); }}
-                  className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-white"
+                  className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-crm-text"
                 >
                   Cancel
                 </button>
@@ -986,10 +1024,10 @@ export const TasksPage: React.FC = () => {
           <div className="crm-card w-full max-w-2xl p-6 relative flex flex-col gap-4 border border-crm-border shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-crm-border pb-3">
               <div>
-                <h3 className="text-lg font-bold text-white">Task Details</h3>
+                <h3 className="text-lg font-bold text-crm-text">Task Details</h3>
                 <p className="text-xs text-crm-muted mt-0.5 font-mono">{viewingTask.taskCode}</p>
               </div>
-              <button onClick={() => setIsViewModalOpen(false)} className="text-crm-muted hover:text-white p-1 rounded-lg">
+              <button onClick={() => setIsViewModalOpen(false)} className="text-crm-muted hover:text-crm-text p-1 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -997,12 +1035,12 @@ export const TasksPage: React.FC = () => {
             <div className="space-y-3 text-sm">
               <div>
                 <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Title</p>
-                <p className="text-white font-medium">{viewingTask.title}</p>
+                <p className="text-crm-text font-medium">{viewingTask.title}</p>
               </div>
               {viewingTask.description && (
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Description</p>
-                  <p className="text-white">{viewingTask.description}</p>
+                  <p className="text-crm-text">{viewingTask.description}</p>
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
@@ -1010,7 +1048,7 @@ export const TasksPage: React.FC = () => {
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Status</p>
                   <span className={clsx(
                     'px-2 py-0.5 rounded-full text-xs font-semibold uppercase',
-                    viewingTask.status === 'NEW' && 'bg-slate-700 text-slate-300',
+                    viewingTask.status === 'NEW' && 'bg-crm-border text-crm-text',
                     viewingTask.status === 'ASSIGNED' && 'bg-blue-500/15 text-blue-400',
                     viewingTask.status === 'IN_PROGRESS' && 'bg-purple-500/15 text-purple-400',
                     viewingTask.status === 'ON_HOLD' && 'bg-amber-500/15 text-amber-400',
@@ -1024,7 +1062,7 @@ export const TasksPage: React.FC = () => {
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Priority</p>
                   <span className={clsx(
                     'px-2 py-0.5 rounded-full text-xs font-semibold uppercase',
-                    viewingTask.priority === 'LOW' && 'bg-slate-700 text-slate-300',
+                    viewingTask.priority === 'LOW' && 'bg-crm-border text-crm-text',
                     viewingTask.priority === 'MEDIUM' && 'bg-yellow-500/15 text-yellow-500',
                     viewingTask.priority === 'HIGH' && 'bg-orange-500/15 text-orange-500',
                     viewingTask.priority === 'URGENT' && 'bg-red-500/15 text-red-500',
@@ -1036,22 +1074,22 @@ export const TasksPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Type</p>
-                  <p className="text-white">{viewingTask.taskType}</p>
+                  <p className="text-crm-text">{viewingTask.taskType}</p>
                 </div>
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Assignee</p>
-                  <p className="text-white">{viewingTask.assignedToName || 'Unassigned'}</p>
+                  <p className="text-crm-text">{viewingTask.assignedToName || 'Unassigned'}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Start Date</p>
-                  <p className="text-white">{viewingTask.startDate}</p>
+                  <p className="text-crm-text">{viewingTask.startDate}</p>
                 </div>
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Due Date</p>
                   <div className="flex items-center gap-1.5">
-                    <p className="text-white">{viewingTask.dueDate}</p>
+                    <p className="text-crm-text">{viewingTask.dueDate}</p>
                     {viewingTask.startDate === viewingTask.dueDate && (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
                         Same Day
@@ -1064,36 +1102,36 @@ export const TasksPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Estimated Hours</p>
-                  <p className="text-white">{viewingTask.estimatedHours != null ? viewingTask.estimatedHours : '-'}</p>
+                  <p className="text-crm-text">{viewingTask.estimatedHours != null ? viewingTask.estimatedHours : '-'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Actual Hours</p>
-                  <p className="text-white">{viewingTask.actualHours != null ? viewingTask.actualHours : '-'}</p>
+                  <p className="text-crm-text">{viewingTask.actualHours != null ? viewingTask.actualHours : '-'}</p>
                 </div>
               </div>
 
               {viewingTask.companyName && (
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Customer</p>
-                  <p className="text-white">{viewingTask.companyName}</p>
+                  <p className="text-crm-text">{viewingTask.companyName}</p>
                 </div>
               )}
               {viewingTask.remarks && (
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Remarks</p>
-                  <p className="text-white">{viewingTask.remarks}</p>
+                  <p className="text-crm-text">{viewingTask.remarks}</p>
                 </div>
               )}
               {viewingTask.completionFeedback && (
                 <div>
                   <p className="text-xs text-crm-muted uppercase font-semibold mb-0.5">Completion Feedback</p>
-                  <p className="text-white bg-crm-surface/50 p-2 rounded border border-crm-border mt-1">{viewingTask.completionFeedback}</p>
+                  <p className="text-crm-text bg-crm-surface/50 p-2 rounded border border-crm-border mt-1">{viewingTask.completionFeedback}</p>
                 </div>
               )}
             </div>
             
             <div className="mt-4 pt-4 border-t border-crm-border">
-              <h3 className="text-sm font-semibold text-white mb-3 uppercase tracking-wider text-crm-muted">Activity Timeline</h3>
+              <h3 className="text-sm font-semibold text-crm-text mb-3 uppercase tracking-wider text-crm-muted">Activity Timeline</h3>
               <div className="bg-crm-surface rounded-xl border border-crm-border p-4">
                 <ActivityTimeline entityType="TASK" entityId={viewingTask.id} />
               </div>
@@ -1102,7 +1140,7 @@ export const TasksPage: React.FC = () => {
             <div className="flex justify-end pt-4 border-t border-crm-border mt-4">
               <button
                 onClick={() => setIsViewModalOpen(false)}
-                className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-white"
+                className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-crm-text"
               >
                 Close
               </button>
@@ -1119,12 +1157,12 @@ export const TasksPage: React.FC = () => {
           <div className="crm-card w-full max-w-md p-6 relative flex flex-col gap-4 border border-crm-border shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-crm-border pb-3">
               <div>
-                <h3 className="text-lg font-bold text-white">Update Task Status</h3>
+                <h3 className="text-lg font-bold text-crm-text">Update Task Status</h3>
                 <p className="text-xs text-crm-muted mt-0.5 font-mono">{statusUpdatingTask.taskCode}</p>
               </div>
               <button
                 onClick={() => { setIsUpdateStatusModalOpen(false); setStatusUpdatingTask(null); }}
-                className="text-crm-muted hover:text-white p-1 rounded-lg"
+                className="text-crm-muted hover:text-crm-text p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1135,7 +1173,7 @@ export const TasksPage: React.FC = () => {
               <span className="text-xs text-crm-muted">Current Status:</span>
               <span className={clsx(
                 'px-2 py-0.5 rounded-full text-xs font-semibold uppercase',
-                statusUpdatingTask.status === 'NEW' && 'bg-slate-700 text-slate-300',
+                statusUpdatingTask.status === 'NEW' && 'bg-crm-border text-crm-text',
                 statusUpdatingTask.status === 'ASSIGNED' && 'bg-blue-500/15 text-blue-400',
                 statusUpdatingTask.status === 'IN_PROGRESS' && 'bg-purple-500/15 text-purple-400',
                 statusUpdatingTask.status === 'ON_HOLD' && 'bg-amber-500/15 text-amber-400',
@@ -1164,7 +1202,7 @@ export const TasksPage: React.FC = () => {
               {statusFormData.status === 'COMPLETED' && (
                 <div>
                   <label className={labelCls}>Completion Feedback * <span className="text-crm-danger">(Required)</span></label>
-                  <textarea
+                  <textarea maxLength={500}
                     rows={3}
                     required
                     value={statusFormData.completionFeedback}
@@ -1190,7 +1228,7 @@ export const TasksPage: React.FC = () => {
 
               <div>
                 <label className={labelCls}>Remarks / Notes</label>
-                <textarea
+                <textarea maxLength={500}
                   rows={2}
                   value={statusFormData.remarks}
                   onChange={e => setStatusFormData({ ...statusFormData, remarks: e.target.value })}
@@ -1203,7 +1241,7 @@ export const TasksPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { setIsUpdateStatusModalOpen(false); setStatusUpdatingTask(null); }}
-                  className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-white"
+                  className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-crm-text"
                 >
                   Cancel
                 </button>
@@ -1231,7 +1269,7 @@ export const TasksPage: React.FC = () => {
                 <Trash2 className="w-5 h-5 text-red-400" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Delete Task</h3>
+                <h3 className="text-base font-bold text-crm-text">Delete Task</h3>
                 <p className="text-sm text-crm-muted mt-1">
                   This will permanently soft-delete the task. This action cannot be undone.
                 </p>
@@ -1240,7 +1278,7 @@ export const TasksPage: React.FC = () => {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setDeletingTaskId(null)}
-                className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-white"
+                className="px-4 py-2 rounded-lg bg-crm-surface border border-crm-border text-sm text-crm-muted hover:text-crm-text"
               >
                 Cancel
               </button>
@@ -1258,3 +1296,4 @@ export const TasksPage: React.FC = () => {
     </div>
   );
 };
+

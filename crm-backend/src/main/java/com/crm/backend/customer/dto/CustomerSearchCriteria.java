@@ -44,3 +44,5 @@ public class CustomerSearchCriteria {
     /** Filter by country */
     private String country;
 }
+
+

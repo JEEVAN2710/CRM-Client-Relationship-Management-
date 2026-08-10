@@ -7,3 +7,5 @@ public enum DealStage {
     CLOSED_WON,
     CLOSED_LOST
 }
+
+

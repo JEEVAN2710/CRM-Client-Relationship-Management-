@@ -60,7 +60,7 @@ export const CustomerDetailPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button 
             onClick={() => navigate('/dashboard')}
-            className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-white transition-colors"
+            className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-crm-text transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -70,7 +70,7 @@ export const CustomerDetailPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-white">{customer.companyName}</h1>
+                <h1 className="text-2xl font-bold text-crm-text">{customer.companyName}</h1>
                 <Badge variant={customer.status === 'ACTIVE' ? 'active' : 'inactive'}>{customer.status}</Badge>
               </div>
               <p className="text-sm text-crm-muted">{customer.customerCode} &bull; {customer.industry}</p>
@@ -88,7 +88,7 @@ export const CustomerDetailPage: React.FC = () => {
             className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab 
                 ? 'border-crm-primary text-crm-primary bg-crm-primary/5' 
-                : 'border-transparent text-crm-muted hover:text-white hover:bg-crm-surface/50'
+                : 'border-transparent text-crm-muted hover:text-crm-text hover:bg-crm-surface/50'
             }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -111,34 +111,34 @@ export const CustomerDetailPage: React.FC = () => {
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="bg-crm-card border border-crm-border rounded-xl p-6 space-y-4">
-              <h2 className="text-lg font-semibold text-white">Company Information</h2>
+              <h2 className="text-lg font-semibold text-crm-text">Company Information</h2>
               <div className="space-y-3 text-sm">
                 <div className="flex items-start gap-3">
                   <Mail className="w-5 h-5 text-crm-muted" />
                   <div>
                     <p className="text-crm-muted">Email</p>
-                    <p className="text-white">{customer.email}</p>
+                    <p className="text-crm-text">{customer.email}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-crm-muted" />
                   <div>
                     <p className="text-crm-muted">Phone</p>
-                    <p className="text-white">{customer.phone}</p>
+                    <p className="text-crm-text">{customer.phone}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Globe className="w-5 h-5 text-crm-muted" />
                   <div>
                     <p className="text-crm-muted">Website</p>
-                    <p className="text-white">{customer.website || '-'}</p>
+                    <p className="text-crm-text">{customer.website || '-'}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-crm-muted" />
                   <div>
                     <p className="text-crm-muted">Location</p>
-                    <p className="text-white">{customer.city}, {customer.country}</p>
+                    <p className="text-crm-text">{customer.city}, {customer.country}</p>
                   </div>
                 </div>
               </div>
@@ -149,10 +149,10 @@ export const CustomerDetailPage: React.FC = () => {
         {activeTab === 'contacts' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold text-white">Associated Contacts</h2>
+              <h2 className="text-lg font-semibold text-crm-text">Associated Contacts</h2>
               <button 
                 onClick={() => navigate('/contacts/create')}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-crm-surface hover:bg-crm-border text-white border border-crm-border rounded-lg text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-crm-surface hover:bg-crm-border text-crm-text border border-crm-border rounded-lg text-sm font-medium transition-colors"
               >
                 <Plus className="w-4 h-4" /> Add Contact
               </button>
@@ -178,7 +178,7 @@ export const CustomerDetailPage: React.FC = () => {
                           {`${c.firstName?.[0] || ''}${c.lastName?.[0] || ''}`.toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-white font-medium group-hover:text-crm-primary transition-colors">{`${c.firstName} ${c.lastName}`}</p>
+                          <p className="text-crm-text font-medium group-hover:text-crm-primary transition-colors">{`${c.firstName} ${c.lastName}`}</p>
                           <p className="text-xs text-crm-muted">{c.designation || 'No Designation'}</p>
                         </div>
                       </div>
@@ -198,7 +198,7 @@ export const CustomerDetailPage: React.FC = () => {
         {activeTab === 'deals' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold text-white">Associated Deals</h2>
+              <h2 className="text-lg font-semibold text-crm-text">Associated Deals</h2>
             </div>
             
             {dealsLoading ? (
@@ -206,7 +206,7 @@ export const CustomerDetailPage: React.FC = () => {
             ) : customerDeals.length === 0 ? (
               <div className="bg-crm-card border border-crm-border rounded-xl p-12 text-center">
                 <Briefcase className="w-12 h-12 text-crm-muted mx-auto mb-3 opacity-50" />
-                <p className="text-white font-medium">No Deals Found</p>
+                <p className="text-crm-text font-medium">No Deals Found</p>
                 <p className="text-crm-muted text-sm mt-1">This customer does not have any active or closed deals yet.</p>
               </div>
             ) : (
@@ -215,7 +215,7 @@ export const CustomerDetailPage: React.FC = () => {
                   <div key={deal.id} className="bg-crm-card border border-crm-border rounded-xl p-4 hover:border-crm-primary/50 transition-colors cursor-pointer" onClick={() => navigate('/deals')}>
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <h3 className="font-semibold text-white truncate max-w-[200px]">{deal.title}</h3>
+                        <h3 className="font-semibold text-crm-text truncate max-w-[200px]">{deal.title}</h3>
                         <p className="text-xs text-crm-muted">{deal.dealCode}</p>
                       </div>
                       <Badge variant={deal.status === 'ACTIVE' ? 'active' : 'inactive'}>{deal.stage}</Badge>
@@ -235,7 +235,7 @@ export const CustomerDetailPage: React.FC = () => {
         {activeTab === 'tasks' && (
           <div className="bg-crm-card border border-crm-border rounded-xl p-12 text-center text-crm-muted">
             <CheckSquare className="w-12 h-12 mx-auto mb-3 opacity-20" />
-            <h3 className="text-lg font-medium text-white mb-1">Tasks</h3>
+            <h3 className="text-lg font-medium text-crm-text mb-1">Tasks</h3>
             <p>Task integration for this customer is a future placeholder.</p>
           </div>
         )}
@@ -246,7 +246,7 @@ export const CustomerDetailPage: React.FC = () => {
         )}
         {activeTab === 'notes' && (
           <div className="bg-crm-card border border-crm-border rounded-xl p-12 text-center text-crm-muted">
-            <h3 className="text-lg font-medium text-white mb-1">Notes</h3>
+            <h3 className="text-lg font-medium text-crm-text mb-1">Notes</h3>
             <p>Customer notes is a future placeholder.</p>
           </div>
         )}

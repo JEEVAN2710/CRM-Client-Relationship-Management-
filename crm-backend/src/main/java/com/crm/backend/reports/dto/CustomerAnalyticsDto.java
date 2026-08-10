@@ -15,3 +15,5 @@ public class CustomerAnalyticsDto {
     private Long inactiveCustomers;
     private Long newCustomersThisMonth;
 }
+
+

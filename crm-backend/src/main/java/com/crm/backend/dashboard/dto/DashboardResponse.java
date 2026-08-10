@@ -55,6 +55,18 @@ public class DashboardResponse {
     private Double expectedRevenue;
     private Double averageDealSize;
 
+    // HR Overview & System Command Center Metrics
+    private Long totalEmployees;
+    private Long totalDepartments;
+    private String systemHealth;
+    private Long activeSessions;
+    private String dbStatus;
+    private String apiStatus;
+    private String storageUsage;
+    private Integer recentErrors;
+
     // Additional generic role stats map for flexibility
     private Map<String, Object> metrics;
 }
+
+

@@ -7,3 +7,5 @@ public class DealEvent extends BaseActivityEvent {
         super(source, request);
     }
 }
+
+

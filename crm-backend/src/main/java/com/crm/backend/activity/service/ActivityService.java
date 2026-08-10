@@ -20,3 +20,5 @@ public interface ActivityService {
     
     PageResponse<ActivityResponse> searchActivities(String query, String entityType, String activityType, String severity, Pageable pageable);
 }
+
+

@@ -91,3 +91,5 @@ public class Task extends BaseEntity {
     @Column(name = "remarks", columnDefinition = "TEXT")
     private String remarks;
 }
+
+

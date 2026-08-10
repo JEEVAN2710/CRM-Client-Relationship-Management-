@@ -16,9 +16,9 @@ export const ContactsListPage: React.FC = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [contactToDelete, setContactToDelete] = useState<number | null>(null);
 
-  const canCreate = ['ADMIN', 'MANAGER', 'SALES'].includes(currentUser?.role || '');
-  const canDelete = ['ADMIN', 'MANAGER'].includes(currentUser?.role || '');
-  const canEdit = ['ADMIN', 'MANAGER', 'SALES'].includes(currentUser?.role || '');
+  const canCreate = ['ADMIN', 'SALES_MANAGER', 'SALES'].includes(currentUser?.role || '');
+  const canDelete = ['ADMIN', 'SALES_MANAGER'].includes(currentUser?.role || '');
+  const canEdit = ['ADMIN', 'SALES_MANAGER', 'SALES'].includes(currentUser?.role || '');
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +48,7 @@ export const ContactsListPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Contacts</h1>
+          <h1 className="text-2xl font-bold text-crm-text">Contacts</h1>
           <p className="text-sm text-crm-muted">Manage your business contacts</p>
         </div>
         {canCreate && (
@@ -71,12 +71,12 @@ export const ContactsListPage: React.FC = () => {
             placeholder="Search by name, email, or company..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-crm-surface border border-crm-border rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder:text-crm-muted focus:outline-none focus:border-crm-primary"
+            className="w-full bg-crm-surface border border-crm-border rounded-lg pl-10 pr-4 py-2 text-sm text-crm-text placeholder:text-crm-muted focus:outline-none focus:border-crm-primary"
           />
         </form>
         <div className="flex gap-2">
           <select 
-            className="bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+            className="bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
             onChange={(e) => {
               setCriteria({ ...criteria, status: e.target.value as any || undefined });
               setPage(0);
@@ -123,7 +123,7 @@ export const ContactsListPage: React.FC = () => {
                           {`${contact.firstName?.[0] || ''}${contact.lastName?.[0] || ''}`.toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-white group-hover:text-crm-primary transition-colors cursor-pointer" onClick={() => navigate(`/contacts/${contact.id}`)}>
+                          <p className="text-sm font-medium text-crm-text group-hover:text-crm-primary transition-colors cursor-pointer" onClick={() => navigate(`/contacts/${contact.id}`)}>
                             {`${contact.firstName} ${contact.lastName}`}
                             {contact.isPrimary && <span className="ml-2 text-[10px] bg-crm-accent/20 text-crm-accent px-1.5 py-0.5 rounded uppercase font-bold">Primary</span>}
                           </p>
@@ -154,7 +154,7 @@ export const ContactsListPage: React.FC = () => {
                         {canEdit && (
                           <button 
                             onClick={(e) => { e.stopPropagation(); navigate(`/contacts/${contact.id}/edit`); }}
-                            className="p-1.5 text-crm-muted hover:text-white hover:bg-crm-surface rounded"
+                            className="p-1.5 text-crm-muted hover:text-crm-text hover:bg-crm-surface rounded"
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -190,14 +190,14 @@ export const ContactsListPage: React.FC = () => {
               <button 
                 onClick={() => setPage(p => Math.max(0, p - 1))}
                 disabled={data.isFirst}
-                className="p-1.5 rounded bg-crm-surface border border-crm-border text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-1.5 rounded bg-crm-surface border border-crm-border text-crm-text disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button 
                 onClick={() => setPage(p => p + 1)}
                 disabled={data.isLast}
-                className="p-1.5 rounded bg-crm-surface border border-crm-border text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-1.5 rounded bg-crm-surface border border-crm-border text-crm-text disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -218,7 +218,7 @@ export const ContactsListPage: React.FC = () => {
           <div className="flex justify-end gap-3 pt-4 border-t border-crm-border">
             <button
               onClick={() => setIsDeleteModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-white bg-crm-surface border border-crm-border rounded-lg hover:bg-crm-border transition-colors"
+              className="px-4 py-2 text-sm font-medium text-crm-text bg-crm-surface border border-crm-border rounded-lg hover:bg-crm-border transition-colors"
             >
               Cancel
             </button>
@@ -234,3 +234,4 @@ export const ContactsListPage: React.FC = () => {
     </div>
   );
 };
+

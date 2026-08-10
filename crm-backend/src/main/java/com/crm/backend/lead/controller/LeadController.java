@@ -25,7 +25,7 @@ public class LeadController {
     private final LeadService leadService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Create a new Lead", description = "Creates a new Lead. Accessible by ADMIN, MANAGER, SALES.")
     public ResponseEntity<ApiResponse<LeadResponse>> createLead(@Valid @RequestBody CreateLeadRequest request) {
         LeadResponse response = leadService.createLead(request);
@@ -34,7 +34,7 @@ public class LeadController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Update a Lead", description = "Updates an existing Lead. Sales can only update their own leads.")
     public ResponseEntity<ApiResponse<LeadResponse>> updateLead(
             @PathVariable Long id,
@@ -44,7 +44,7 @@ public class LeadController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Delete a Lead", description = "Soft deletes a Lead. Accessible by ADMIN, MANAGER.")
     public ResponseEntity<ApiResponse<Void>> deleteLead(@PathVariable Long id) {
         leadService.deleteLead(id);
@@ -52,7 +52,7 @@ public class LeadController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get Lead Details", description = "Retrieves a Lead by ID.")
     public ResponseEntity<ApiResponse<LeadResponse>> getLead(@PathVariable Long id) {
         LeadResponse response = leadService.getLead(id);
@@ -60,7 +60,7 @@ public class LeadController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get all Leads", description = "Retrieves a paginated list of all active Leads.")
     public ResponseEntity<ApiResponse<PageResponse<LeadSummaryResponse>>> getAllLeads(
             @RequestParam(defaultValue = "0") int page,
@@ -75,7 +75,7 @@ public class LeadController {
     }
 
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Search and Filter Leads", description = "Advanced search and filter for Leads.")
     public ResponseEntity<ApiResponse<PageResponse<LeadSummaryResponse>>> searchLeads(
             @RequestParam(required = false) String query,
@@ -96,7 +96,7 @@ public class LeadController {
     }
 
     @PatchMapping("/{id}/assign")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Assign a Lead", description = "Assigns a Lead to a specific user. Accessible by ADMIN, MANAGER.")
     public ResponseEntity<ApiResponse<LeadResponse>> assignLead(
             @PathVariable Long id,
@@ -106,7 +106,7 @@ public class LeadController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Update Lead Status", description = "Updates the status of a Lead. Sales can only update their own leads.")
     public ResponseEntity<ApiResponse<LeadResponse>> updateStatus(
             @PathVariable Long id,
@@ -116,8 +116,8 @@ public class LeadController {
     }
 
     @PostMapping("/{id}/convert")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    @Operation(summary = "Convert a Lead", description = "Converts a QUALIFIED Lead into a Customer, Primary Contact, and optional Task. Accessible by ADMIN, MANAGER.")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
+    @Operation(summary = "Convert a Lead", description = "Converts a Lead into a Customer, Primary Contact, and optional Task. Accessible by ADMIN, MANAGER, SALES, SUPPORT.")
     public ResponseEntity<ApiResponse<ConvertLeadResponse>> convertLead(
             @PathVariable Long id,
             @RequestBody ConvertLeadRequest request) {
@@ -125,3 +125,5 @@ public class LeadController {
         return ResponseEntity.ok(ApiResponse.success("Lead converted successfully", response));
     }
 }
+
+

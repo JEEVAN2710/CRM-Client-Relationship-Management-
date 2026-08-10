@@ -27,3 +27,5 @@ public class RecordActivityRequest {
     private String icon;
     private Map<String, Object> metadata;
 }
+
+

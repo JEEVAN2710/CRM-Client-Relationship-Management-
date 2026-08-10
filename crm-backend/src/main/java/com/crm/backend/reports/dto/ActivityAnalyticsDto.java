@@ -17,3 +17,5 @@ public class ActivityAnalyticsDto {
     private List<ChartDataDto> mostActiveDeals;
     private List<ChartDataDto> activitiesByDay;
 }
+
+

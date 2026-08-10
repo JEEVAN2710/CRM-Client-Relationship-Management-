@@ -43,14 +43,14 @@ export const UserDetailPage: React.FC = () => {
         <div className="flex items-center space-x-3">
           <button
             onClick={() => navigate('/users')}
-            className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-xl bg-crm-bg border border-crm-border text-crm-muted hover:text-crm-text hover:bg-crm-surface transition-colors"
             title="Back to Users List"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">User Details</h1>
-            <p className="text-xs text-slate-400">View complete account profile and security metadata.</p>
+            <h1 className="text-2xl font-bold text-crm-text tracking-tight">User Details</h1>
+            <p className="text-xs text-crm-muted">View complete account profile and security metadata.</p>
           </div>
         </div>
 
@@ -90,7 +90,7 @@ export const UserDetailPage: React.FC = () => {
       </div>
 
       {/* Main Glassmorphic Profile Card */}
-      <div className="glass-card rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-2xl">
+      <div className="glass-card rounded-2xl p-6 sm:p-8 border border-crm-border shadow-2xl">
         {isLoading ? (
           <div className="py-20 flex justify-center">
             <Loader size="lg" message="Loading user profile details..." />
@@ -100,17 +100,17 @@ export const UserDetailPage: React.FC = () => {
         ) : user ? (
           <div className="space-y-8">
             {/* User Banner Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 border-b border-crm-border gap-4">
               <div className="flex items-center space-x-4">
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500/20 to-purple-500/20 border border-brand-500/30 flex items-center justify-center text-brand-300 font-bold text-2xl shadow-inner">
                   {user.firstName[0]}
                   {user.lastName[0]}
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-crm-text">
                     {user.firstName} {user.lastName}
                   </h2>
-                  <p className="text-xs text-slate-400 font-mono mt-0.5">{user.email}</p>
+                  <p className="text-xs text-crm-muted font-mono mt-0.5">{user.email}</p>
                 </div>
               </div>
 
@@ -123,42 +123,42 @@ export const UserDetailPage: React.FC = () => {
             {/* Profile Grid Detail Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Email Address */}
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start space-x-3">
+              <div className="p-4 rounded-xl bg-crm-bg/60 border border-crm-border/80 flex items-start space-x-3">
                 <div className="p-2 rounded-lg bg-brand-500/10 text-brand-400">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-crm-muted uppercase tracking-wider block">
                     Email Address
                   </label>
-                  <span className="text-sm font-medium text-slate-100 font-mono">
+                  <span className="text-sm font-medium text-crm-text font-mono">
                     {user.email}
                   </span>
                 </div>
               </div>
 
               {/* Phone Number */}
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start space-x-3">
+              <div className="p-4 rounded-xl bg-crm-bg/60 border border-crm-border/80 flex items-start space-x-3">
                 <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-crm-muted uppercase tracking-wider block">
                     Phone Number
                   </label>
-                  <span className="text-sm font-medium text-slate-100">
+                  <span className="text-sm font-medium text-crm-text">
                     {user.phone || 'Not provided'}
                   </span>
                 </div>
               </div>
 
               {/* Role & Privileges */}
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start space-x-3">
+              <div className="p-4 rounded-xl bg-crm-bg/60 border border-crm-border/80 flex items-start space-x-3">
                 <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
                   <Shield className="w-5 h-5" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-crm-muted uppercase tracking-wider block">
                     Assigned Role
                   </label>
                   <div className="mt-1">
@@ -168,15 +168,15 @@ export const UserDetailPage: React.FC = () => {
               </div>
 
               {/* Created Date */}
-              <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start space-x-3">
+              <div className="p-4 rounded-xl bg-crm-bg/60 border border-crm-border/80 flex items-start space-x-3">
                 <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                  <label className="text-xs font-semibold text-crm-muted uppercase tracking-wider block">
                     Account Created
                   </label>
-                  <span className="text-sm font-medium text-slate-100">
+                  <span className="text-sm font-medium text-crm-text">
                     {formatDate(user.createdAt)}
                   </span>
                 </div>
@@ -184,7 +184,7 @@ export const UserDetailPage: React.FC = () => {
             </div>
 
             {/* Back Button */}
-            <div className="pt-4 border-t border-slate-800 flex justify-end">
+            <div className="pt-4 border-t border-crm-border flex justify-end">
               <Button variant="outline" size="md" onClick={() => navigate('/users')}>
                 Back to Users List
               </Button>

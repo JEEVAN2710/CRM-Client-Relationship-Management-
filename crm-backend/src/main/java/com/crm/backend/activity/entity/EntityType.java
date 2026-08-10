@@ -6,5 +6,13 @@ public enum EntityType {
     LEAD,
     DEAL,
     TASK,
-    USER
+    USER,
+    EMPLOYEE,
+    HR_WORK_QUEUE,
+    LEAVE_REQUEST,
+    PROJECT,
+    PROJECT_TEAM_MEMBER,
+    MILESTONE,
+    PROJECT_TASK,
+    PROJECT_TASK_COMMENT
 }

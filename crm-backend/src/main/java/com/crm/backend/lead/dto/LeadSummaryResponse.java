@@ -33,5 +33,8 @@ public class LeadSummaryResponse {
     private String assignedToName;
     
     private boolean converted;
+    private Long convertedCustomerId;
     private LocalDateTime createdAt;
 }
+
+

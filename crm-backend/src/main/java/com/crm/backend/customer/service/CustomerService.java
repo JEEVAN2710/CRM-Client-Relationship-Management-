@@ -77,3 +77,5 @@ public interface CustomerService {
      */
     CustomerResponse changeStatus(Long id, CustomerStatus status);
 }
+
+

@@ -17,12 +17,17 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ErrorResponse {
 
+    @Builder.Default
+    private boolean success = false;
     private int status;
     private String error;
     private String message;
+    private String errorCode;
     private String path;
     private Map<String, String> fieldErrors;
     private List<String> details;
     @Builder.Default
     private LocalDateTime timestamp = LocalDateTime.now();
 }
+
+

@@ -39,7 +39,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES
      */
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES')")
     @Operation(summary = "Create contact", description = "Creates a new contact with auto-generated code CONT-000001 (Admin, Manager, Sales).")
     public ResponseEntity<ApiResponse<ContactResponse>> createContact(@Valid @RequestBody CreateContactRequest request) {
         ContactResponse response = contactService.createContact(request);
@@ -54,7 +54,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get contact by ID", description = "Fetches complete contact details by contact ID.")
     public ResponseEntity<ApiResponse<ContactResponse>> getContactById(@PathVariable Long id) {
         ContactResponse response = contactService.getContact(id);
@@ -66,7 +66,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get all contacts", description = "Retrieves a paginated list of active contacts.")
     public ResponseEntity<ApiResponse<PageResponse<ContactSummaryResponse>>> getAllContacts(
             @RequestParam(defaultValue = "0") int page,
@@ -87,7 +87,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES')")
     @Operation(summary = "Update contact", description = "Updates existing contact details by ID (Admin, Manager, Sales).")
     public ResponseEntity<ApiResponse<ContactResponse>> updateContact(
             @PathVariable Long id,
@@ -102,7 +102,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Soft delete contact", description = "Soft deletes a contact record by ID (Admin and Manager).")
     public ResponseEntity<ApiResponse<Void>> deleteContact(@PathVariable Long id) {
         contactService.deleteContact(id);
@@ -114,7 +114,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/customer/{customerId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get contacts by customer", description = "Fetches paginated list of contacts for a customer ID.")
     public ResponseEntity<ApiResponse<PageResponse<ContactSummaryResponse>>> getContactsByCustomer(
             @PathVariable Long customerId,
@@ -136,7 +136,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES
      */
     @PatchMapping("/{id}/primary")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES')")
     @Operation(summary = "Set primary contact", description = "Sets contact as primary contact for its parent customer (Admin, Manager, Sales).")
     public ResponseEntity<ApiResponse<ContactResponse>> setPrimaryContact(@PathVariable Long id) {
         ContactResponse response = contactService.setPrimaryContact(id);
@@ -148,7 +148,7 @@ public class ContactController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Search contacts", description = "Dynamically searches contacts by code, names, email, phone, designation, department, customer name, status, preferred communication.")
     public ResponseEntity<ApiResponse<PageResponse<ContactSummaryResponse>>> searchContacts(
             @RequestParam(required = false) String contactCode,

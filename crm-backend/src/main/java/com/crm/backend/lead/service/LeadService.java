@@ -18,3 +18,5 @@ public interface LeadService {
     LeadResponse updateStatus(Long id, UpdateLeadStatusRequest request);
     ConvertLeadResponse convertLead(Long id, ConvertLeadRequest request);
 }
+
+

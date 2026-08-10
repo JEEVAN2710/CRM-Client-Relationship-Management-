@@ -7,3 +7,5 @@ public class ContactEvent extends BaseActivityEvent {
         super(source, request);
     }
 }
+
+

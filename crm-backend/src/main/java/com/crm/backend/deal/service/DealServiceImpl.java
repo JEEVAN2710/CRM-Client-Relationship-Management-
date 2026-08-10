@@ -20,6 +20,7 @@ import com.crm.backend.activity.entity.ActivityType;
 import com.crm.backend.activity.entity.EntityType;
 import com.crm.backend.activity.entity.Severity;
 import com.crm.backend.activity.event.DealEvent;
+import com.crm.backend.common.service.BusinessCodeGeneratorService;
 import org.springframework.context.ApplicationEventPublisher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +48,7 @@ public class DealServiceImpl implements DealService {
     private final UserRepository userRepository;
     private final DealMapper dealMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final BusinessCodeGeneratorService businessCodeGeneratorService;
 
     private User getCurrentAuthenticatedUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -67,6 +69,18 @@ public class DealServiceImpl implements DealService {
     public PageResponse<DealSummaryResponse> getDeals(String query, DealStage stage, DealStatus status, Long assignedTo, Long customerId, int page, int size, String sortBy, String direction) {
         User currentUser = getCurrentAuthenticatedUser();
         
+        // HR roles do not manage CRM deals — return empty page
+        if (currentUser.getRole() == Role.HR_MANAGER || currentUser.getRole() == Role.HR_EXECUTIVE) {
+            return PageResponse.<DealSummaryResponse>builder()
+                    .content(new java.util.ArrayList<>())
+                    .pageNumber(0)
+                    .pageSize(size)
+                    .totalElements(0)
+                    .totalPages(0)
+                    .isLast(true)
+                    .build();
+        }
+
         // Enforce Sales/Support user sees only their own deals
         Long effectiveAssignedTo = assignedTo;
         if (currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
@@ -108,14 +122,7 @@ public class DealServiceImpl implements DealService {
     @Transactional
     public DealResponse createDeal(CreateDealRequest request) {
         Deal deal = new Deal();
-        long count = dealRepository.count();
-        String dealCode;
-        do {
-            dealCode = String.format("DEAL-%06d", count + 1);
-            count++;
-        } while (dealRepository.existsByDealCode(dealCode));
-
-        deal.setDealCode(dealCode);
+        deal.setDealCode(businessCodeGeneratorService.generateTempCode());
         deal.setTitle(request.getTitle());
         deal.setDescription(request.getDescription());
         
@@ -142,7 +149,8 @@ public class DealServiceImpl implements DealService {
         }
 
         // Auto-sets expectedRevenue via @PrePersist
-        Deal savedDeal = dealRepository.save(deal);
+        Deal savedDeal = dealRepository.saveAndFlush(deal);
+        businessCodeGeneratorService.assignDealCode(savedDeal);
         log.info("Created new Deal: {}", savedDeal.getDealCode());
 
         eventPublisher.publishEvent(new DealEvent(this, RecordActivityRequest.builder()
@@ -168,7 +176,7 @@ public class DealServiceImpl implements DealService {
         User currentUser = getCurrentAuthenticatedUser();
         enforceSalesAccess(deal, currentUser);
         
-        if (deal.getStatus() == DealStatus.CLOSED && currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.MANAGER) {
+        if (deal.getStatus() == DealStatus.CLOSED && currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.CRM_MANAGER) {
             throw new AccessDeniedException("Only Admin / Manager can reopen a closed deal.");
         }
 
@@ -247,7 +255,7 @@ public class DealServiceImpl implements DealService {
         User currentUser = getCurrentAuthenticatedUser();
         enforceSalesAccess(deal, currentUser);
         
-        if (deal.getStatus() == DealStatus.CLOSED && currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.MANAGER) {
+        if (deal.getStatus() == DealStatus.CLOSED && currentUser.getRole() != Role.ADMIN && currentUser.getRole() != Role.CRM_MANAGER) {
             throw new AccessDeniedException("Only Admin / Manager can reopen a closed deal.");
         }
         
@@ -306,3 +314,6 @@ public class DealServiceImpl implements DealService {
         return dealMapper.toResponse(savedDeal);
     }
 }
+
+
+

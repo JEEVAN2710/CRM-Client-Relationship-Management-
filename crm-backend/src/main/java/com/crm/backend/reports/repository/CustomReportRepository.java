@@ -17,3 +17,5 @@ public interface CustomReportRepository {
     List<UserPerformanceDto> getUserPerformance(ReportFilterRequest filter);
     ActivityAnalyticsDto getActivityAnalytics(ReportFilterRequest filter);
 }
+
+

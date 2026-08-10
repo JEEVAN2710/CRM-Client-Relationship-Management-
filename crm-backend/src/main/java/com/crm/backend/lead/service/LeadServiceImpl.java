@@ -4,6 +4,7 @@ import com.crm.backend.auth.entity.Role;
 import com.crm.backend.auth.entity.User;
 import com.crm.backend.auth.repository.UserRepository;
 import com.crm.backend.common.PageResponse;
+import com.crm.backend.common.service.BusinessCodeGeneratorService;
 import com.crm.backend.contact.entity.Contact;
 import com.crm.backend.contact.repository.ContactRepository;
 import com.crm.backend.customer.entity.Customer;
@@ -59,21 +60,12 @@ public class LeadServiceImpl implements LeadService {
     private final TaskRepository taskRepository;
     private final DealRepository dealRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final BusinessCodeGeneratorService businessCodeGeneratorService;
 
     private User getCurrentAuthenticatedUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
-    }
-
-    private String generateLeadCode() {
-        long count = leadRepository.count();
-        String code;
-        do {
-            count++;
-            code = String.format("LEAD-%06d", count);
-        } while (leadRepository.existsByLeadCode(code));
-        return code;
     }
 
     @Override
@@ -82,7 +74,7 @@ public class LeadServiceImpl implements LeadService {
         log.info("Creating new lead for company: {}", request.getCompanyName());
         
         Lead lead = leadMapper.toEntity(request);
-        lead.setLeadCode(generateLeadCode());
+        lead.setLeadCode(businessCodeGeneratorService.generateTempCode());
         lead.setStatus(LeadStatus.NEW);
         
         User currentUser = getCurrentAuthenticatedUser();
@@ -96,8 +88,9 @@ public class LeadServiceImpl implements LeadService {
             }
         }
 
-        Lead savedLead = leadRepository.save(lead);
-        log.info("Lead created successfully with ID: {}", savedLead.getId());
+        Lead savedLead = leadRepository.saveAndFlush(lead);
+        businessCodeGeneratorService.assignLeadCode(savedLead);
+        log.info("Lead created successfully with ID: {}, Code: {}", savedLead.getId(), savedLead.getLeadCode());
 
         eventPublisher.publishEvent(new LeadEvent(this, RecordActivityRequest.builder()
                 .entityType(EntityType.LEAD)
@@ -124,7 +117,6 @@ public class LeadServiceImpl implements LeadService {
         }
         
         User currentUser = getCurrentAuthenticatedUser();
-        // Sales and Support can only update if assigned to them or if unassigned
         if (currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
             if (lead.getAssignedTo() != null && !lead.getAssignedTo().getId().equals(currentUser.getId())) {
                  throw new AccessDeniedException("Sales and Support representatives can only update leads assigned to them.");
@@ -133,7 +125,7 @@ public class LeadServiceImpl implements LeadService {
 
         leadMapper.updateEntity(lead, request);
         
-        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.MANAGER) {
+        if (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.CRM_MANAGER) {
             if (request.getAssignedToId() != null) {
                 if (lead.getAssignedTo() == null || !lead.getAssignedTo().getId().equals(request.getAssignedToId())) {
                     User assignedTo = userRepository.findByIdAndIsDeletedFalse(request.getAssignedToId())
@@ -175,6 +167,13 @@ public class LeadServiceImpl implements LeadService {
     @Transactional(readOnly = true)
     public PageResponse<LeadSummaryResponse> getAllLeads(Pageable pageable) {
         User currentUser = getCurrentAuthenticatedUser();
+        // HR roles don't manage CRM leads — return empty page
+        if (currentUser.getRole() == Role.HR_MANAGER || currentUser.getRole() == Role.HR_EXECUTIVE) {
+            return PageResponse.<LeadSummaryResponse>builder()
+                    .content(new java.util.ArrayList<>())
+                    .pageNumber(0).pageSize(pageable.getPageSize())
+                    .totalElements(0).totalPages(0).isLast(true).build();
+        }
         Page<Lead> leadsPage = leadRepository.findAll((root, query, cb) -> {
             Predicate notDeleted = cb.isFalse(root.get("isDeleted"));
             if (currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
@@ -190,11 +189,22 @@ public class LeadServiceImpl implements LeadService {
     public PageResponse<LeadSummaryResponse> searchLeads(String queryStr, String status, String rating, String source, Boolean converted, Long assignedTo, Pageable pageable) {
         User currentUser = getCurrentAuthenticatedUser();
         
+        // HR roles do not manage CRM leads — return empty page
+        if (currentUser.getRole() == Role.HR_MANAGER || currentUser.getRole() == Role.HR_EXECUTIVE) {
+            return PageResponse.<LeadSummaryResponse>builder()
+                    .content(new java.util.ArrayList<>())
+                    .pageNumber(0)
+                    .pageSize(pageable.getPageSize())
+                    .totalElements(0)
+                    .totalPages(0)
+                    .isLast(true)
+                    .build();
+        }
+        
         Specification<Lead> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.isFalse(root.get("isDeleted")));
             
-            // Sales and Support only view assigned leads.
             if (currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
                 predicates.add(cb.equal(root.get("assignedTo").get("id"), currentUser.getId()));
             }
@@ -304,6 +314,7 @@ public class LeadServiceImpl implements LeadService {
     @Override
     @Transactional
     public ConvertLeadResponse convertLead(Long id, ConvertLeadRequest request) {
+        long startTime = System.currentTimeMillis();
         log.info("Converting Lead ID: {}", id);
         Lead lead = getActiveLead(id);
         
@@ -311,19 +322,24 @@ public class LeadServiceImpl implements LeadService {
             throw new BadRequestException("Lead is already converted.");
         }
         
-        if (lead.getStatus() != LeadStatus.QUALIFIED) {
-            throw new BadRequestException("Only QUALIFIED leads can be converted.");
+        if (lead.getStatus() == LeadStatus.LOST) {
+            throw new BadRequestException("Lost leads cannot be converted.");
         }
         
-        // Ensure email doesn't exist as a customer
+        User currentUser = getCurrentAuthenticatedUser();
+        if (currentUser.getRole() == Role.SALES || currentUser.getRole() == Role.SUPPORT) {
+            if (lead.getAssignedTo() != null && !lead.getAssignedTo().getId().equals(currentUser.getId())) {
+                 throw new AccessDeniedException("Sales and Support representatives can only convert leads assigned to them.");
+            }
+        }
+        
         if (customerRepository.findByEmailIgnoreCaseAndIsDeletedFalse(lead.getEmail()).isPresent()) {
             throw new BadRequestException("A customer with this email already exists.");
         }
         
-        // Create Customer
+        // 1. Create and Save Customer
         Customer customer = new Customer();
-        long count = customerRepository.count();
-        customer.setCustomerCode(String.format("CUST-%06d", count + 1)); // simple generator
+        customer.setCustomerCode(businessCodeGeneratorService.generateTempCode());
         customer.setCompanyName(lead.getCompanyName());
         customer.setContactPerson(lead.getFirstName() + " " + lead.getLastName());
         customer.setEmail(lead.getEmail());
@@ -336,12 +352,12 @@ public class LeadServiceImpl implements LeadService {
         customer.setCustomerType(com.crm.backend.customer.entity.CustomerType.BUSINESS);
         customer.setStatus(com.crm.backend.customer.entity.CustomerStatus.ACTIVE);
         
-        Customer savedCustomer = customerRepository.save(customer);
+        Customer savedCustomer = customerRepository.saveAndFlush(customer);
+        businessCodeGeneratorService.assignCustomerCode(savedCustomer);
         
-        // Create Primary Contact
+        // 2. Create and Save Primary Contact
         Contact contact = new Contact();
-        long contactCount = contactRepository.count();
-        contact.setContactCode(String.format("CNT-%06d", contactCount + 1)); // simple generator
+        contact.setContactCode(businessCodeGeneratorService.generateTempCode());
         contact.setFirstName(lead.getFirstName());
         contact.setLastName(lead.getLastName());
         contact.setEmail(lead.getEmail());
@@ -350,13 +366,14 @@ public class LeadServiceImpl implements LeadService {
         contact.setPrimary(true);
         contact.setCustomer(savedCustomer);
         
-        Contact savedContact = contactRepository.save(contact);
+        Contact savedContact = contactRepository.saveAndFlush(contact);
+        businessCodeGeneratorService.assignContactCode(savedContact);
         
+        // 3. Optional: Create Task
         Long taskId = null;
         if (request.isCreateInitialTask()) {
             Task task = new Task();
-            long taskCount = taskRepository.count();
-            task.setTaskCode(String.format("TSK-%06d", taskCount + 1));
+            task.setTaskCode(businessCodeGeneratorService.generateTempCode());
             task.setTitle(request.getTaskTitle() != null ? request.getTaskTitle() : "Initial Follow-up");
             task.setDescription(request.getTaskDescription());
             task.setCustomer(savedCustomer);
@@ -376,14 +393,15 @@ public class LeadServiceImpl implements LeadService {
             task.setStartDate(LocalDateTime.now().toLocalDate());
             task.setDueDate(request.getTaskDueDate() != null ? request.getTaskDueDate().toLocalDate() : LocalDateTime.now().plusDays(1).toLocalDate());
             
-            Task savedTask = taskRepository.save(task);
+            Task savedTask = taskRepository.saveAndFlush(task);
+            businessCodeGeneratorService.assignTaskCode(savedTask);
             taskId = savedTask.getId();
         }
         
+        // 4. Optional: Create Deal
         if (request.isCreateDeal()) {
             Deal deal = new Deal();
-            long dealCount = dealRepository.count();
-            deal.setDealCode(String.format("DEAL-%06d", dealCount + 1));
+            deal.setDealCode(businessCodeGeneratorService.generateTempCode());
             deal.setTitle(request.getDealTitle() != null ? request.getDealTitle() : lead.getCompanyName() + " Deal");
             deal.setCustomer(savedCustomer);
             deal.setContact(savedContact);
@@ -393,17 +411,23 @@ public class LeadServiceImpl implements LeadService {
             deal.setStatus(DealStatus.ACTIVE);
             deal.setCloseDate(request.getDealExpectedCloseDate());
             deal.setAssignedTo(lead.getAssignedTo() != null ? lead.getAssignedTo() : getCurrentAuthenticatedUser());
-            dealRepository.save(deal);
+            Deal savedDeal = dealRepository.saveAndFlush(deal);
+            businessCodeGeneratorService.assignDealCode(savedDeal);
         }
         
-        // Update Lead
+        // 5. Update Lead
         lead.setConverted(true);
         lead.setStatus(LeadStatus.CONVERTED);
         lead.setConvertedDate(LocalDateTime.now());
         lead.setConvertedCustomer(savedCustomer);
         leadRepository.save(lead);
         
-        log.info("Lead ID: {} successfully converted to Customer ID: {}", id, savedCustomer.getId());
+        long executionTime = System.currentTimeMillis() - startTime;
+        log.info("Lead Conversion Complete | Lead ID: {} | Customer ID: {} ({}) | Contact ID: {} ({}) | Exec Time: {}ms",
+                id, 
+                savedCustomer.getId(), savedCustomer.getCustomerCode(), 
+                savedContact.getId(), savedContact.getContactCode(), 
+                executionTime);
         
         eventPublisher.publishEvent(new LeadEvent(this, RecordActivityRequest.builder()
                 .entityType(EntityType.LEAD)
@@ -444,5 +468,6 @@ public class LeadServiceImpl implements LeadService {
                 .build();
     }
 }
+
 
 

@@ -15,3 +15,5 @@ public class UpdateLeadStatusRequest {
     @NotNull(message = "Status is required")
     private LeadStatus status;
 }
+
+

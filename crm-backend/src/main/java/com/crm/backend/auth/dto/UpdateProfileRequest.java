@@ -28,3 +28,5 @@ public class UpdateProfileRequest {
     @Size(max = 16, message = "Password cannot exceed 16 characters")
     private String password;
 }
+
+

@@ -13,3 +13,5 @@ public class ChartDataDto {
     private String label;
     private Number value;
 }
+
+

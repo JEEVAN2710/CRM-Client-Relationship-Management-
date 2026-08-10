@@ -30,3 +30,5 @@ public class DealSummaryResponse {
     private DealStatus status;
     private LocalDateTime createdAt;
 }
+
+

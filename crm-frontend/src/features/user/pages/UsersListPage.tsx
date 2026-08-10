@@ -71,7 +71,7 @@ export const UsersListPage: React.FC = () => {
 
   const renderSortIcon = (field: string) => {
     if (criteria.sortBy !== field) {
-      return <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 ml-1.5 inline" />;
+      return <ArrowUpDown className="w-3.5 h-3.5 text-crm-muted ml-1.5 inline" />;
     }
     return criteria.sortDir === 'asc' ? (
       <ArrowUp className="w-3.5 h-3.5 text-brand-400 ml-1.5 inline" />
@@ -90,8 +90,8 @@ export const UsersListPage: React.FC = () => {
               <Users className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">User Management</h1>
-              <p className="text-sm text-slate-400">
+              <h1 className="text-2xl font-bold text-crm-text tracking-tight">User Management</h1>
+              <p className="text-sm text-crm-muted">
                 Manage accounts, assign roles, activate/deactivate, and audit access.
               </p>
             </div>
@@ -112,7 +112,7 @@ export const UsersListPage: React.FC = () => {
       <UserFilterBar criteria={criteria} onFilterChange={updateFilters} />
 
       {/* Main Content Area */}
-      <div className="glass-card rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+      <div className="glass-card rounded-2xl border border-crm-border overflow-hidden shadow-xl">
         {isLoading ? (
           <div className="py-20 flex justify-center">
             <Loader size="lg" message="Loading CRM user directory..." />
@@ -134,18 +134,18 @@ export const UsersListPage: React.FC = () => {
           <>
             {/* Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-900/80 text-xs uppercase font-semibold text-slate-400 tracking-wider border-b border-slate-800">
+              <table className="w-full text-left text-sm text-crm-text">
+                <thead className="bg-crm-bg/80 text-xs uppercase font-semibold text-crm-muted tracking-wider border-b border-crm-border">
                   <tr>
                     <th
                       onClick={() => toggleSort('firstName')}
-                      className="py-3.5 px-5 cursor-pointer hover:text-slate-200 transition-colors"
+                      className="py-3.5 px-5 cursor-pointer hover:text-crm-text transition-colors"
                     >
                       Name {renderSortIcon('firstName')}
                     </th>
                     <th
                       onClick={() => toggleSort('email')}
-                      className="py-3.5 px-5 cursor-pointer hover:text-slate-200 transition-colors"
+                      className="py-3.5 px-5 cursor-pointer hover:text-crm-text transition-colors"
                     >
                       Email {renderSortIcon('email')}
                     </th>
@@ -154,7 +154,7 @@ export const UsersListPage: React.FC = () => {
                     <th className="py-3.5 px-5">Status</th>
                     <th
                       onClick={() => toggleSort('createdAt')}
-                      className="py-3.5 px-5 cursor-pointer hover:text-slate-200 transition-colors"
+                      className="py-3.5 px-5 cursor-pointer hover:text-crm-text transition-colors"
                     >
                       Created Date {renderSortIcon('createdAt')}
                     </th>
@@ -165,20 +165,20 @@ export const UsersListPage: React.FC = () => {
                   {users.map((user) => (
                     <tr
                       key={user.id}
-                      className="hover:bg-slate-800/40 transition-colors group"
+                      className="hover:bg-crm-surface/40 transition-colors group"
                     >
                       {/* Name */}
-                      <td className="py-4 px-5 font-semibold text-slate-100">
+                      <td className="py-4 px-5 font-semibold text-crm-text">
                         {user.firstName} {user.lastName}
                       </td>
 
                       {/* Email */}
-                      <td className="py-4 px-5 text-slate-300 font-mono text-xs">
+                      <td className="py-4 px-5 text-crm-text font-mono text-xs">
                         {user.email}
                       </td>
 
                       {/* Phone */}
-                      <td className="py-4 px-5 text-slate-400 text-xs">
+                      <td className="py-4 px-5 text-crm-muted text-xs">
                         {user.phone || '—'}
                       </td>
 
@@ -193,7 +193,7 @@ export const UsersListPage: React.FC = () => {
                       </td>
 
                       {/* Created Date */}
-                      <td className="py-4 px-5 text-slate-400 text-xs">
+                      <td className="py-4 px-5 text-crm-muted text-xs">
                         {formatDate(user.createdAt)}
                       </td>
 
@@ -203,7 +203,7 @@ export const UsersListPage: React.FC = () => {
                           {/* View Detail */}
                           <button
                             onClick={() => navigate(`/users/${user.id}`)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-brand-400 hover:bg-slate-800 transition-colors"
+                            className="p-1.5 rounded-lg text-crm-muted hover:text-brand-400 hover:bg-crm-surface transition-colors"
                             title="View User Details"
                           >
                             <Eye className="w-4 h-4" />
@@ -212,7 +212,7 @@ export const UsersListPage: React.FC = () => {
                           {/* Edit */}
                           <button
                             onClick={() => navigate(`/users/${user.id}/edit`)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-purple-400 hover:bg-slate-800 transition-colors"
+                            className="p-1.5 rounded-lg text-crm-muted hover:text-purple-400 hover:bg-crm-surface transition-colors"
                             title="Edit User"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -223,8 +223,8 @@ export const UsersListPage: React.FC = () => {
                             onClick={() => handleToggleStatus(user)}
                             className={`p-1.5 rounded-lg transition-colors ${
                               user.enabled
-                                ? 'text-amber-400/80 hover:text-amber-300 hover:bg-slate-800'
-                                : 'text-emerald-400/80 hover:text-emerald-300 hover:bg-slate-800'
+                                ? 'text-amber-400/80 hover:text-amber-300 hover:bg-crm-surface'
+                                : 'text-emerald-400/80 hover:text-emerald-300 hover:bg-crm-surface'
                             }`}
                             title={user.enabled ? 'Deactivate User' : 'Activate User'}
                           >
@@ -238,7 +238,7 @@ export const UsersListPage: React.FC = () => {
                           {/* Delete */}
                           <button
                             onClick={() => handleOpenDelete(user)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-colors"
+                            className="p-1.5 rounded-lg text-crm-muted hover:text-red-400 hover:bg-crm-surface transition-colors"
                             title="Delete User"
                           >
                             <Trash2 className="w-4 h-4" />

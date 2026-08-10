@@ -29,6 +29,11 @@ export const WorkQueuePanel: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
+    if (role === 'HR_MANAGER' || role === 'HR_EXECUTIVE') {
+      setLoading(false);
+      return;
+    }
+
     const fetchQueue = async () => {
       setLoading(true);
       try {
@@ -94,7 +99,7 @@ export const WorkQueuePanel: React.FC = () => {
       <div className="w-16 h-full bg-crm-card border-r border-crm-border flex flex-col flex-shrink-0 z-10 hidden lg:flex items-center py-4">
         <button 
           onClick={() => setCollapsed(false)}
-          className="p-2 rounded-lg text-crm-muted hover:bg-crm-surface hover:text-white transition-colors"
+          className="p-2 rounded-lg text-crm-muted hover:bg-crm-surface hover:text-crm-text transition-colors"
           title="Expand Work Queue"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -108,12 +113,12 @@ export const WorkQueuePanel: React.FC = () => {
       {/* Panel Header */}
       <div className="p-4 border-b border-crm-border flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-white text-sm">Work Queue</h2>
+          <h2 className="font-semibold text-crm-text text-sm">Work Queue</h2>
           <p className="text-[10px] text-crm-muted uppercase tracking-wider">{role} SCOPED</p>
         </div>
         <button 
           onClick={() => setCollapsed(true)}
-          className="p-1.5 rounded-lg text-crm-muted hover:bg-crm-surface hover:text-white transition-colors"
+          className="p-1.5 rounded-lg text-crm-muted hover:bg-crm-surface hover:text-crm-text transition-colors"
           title="Collapse Work Queue"
         >
           <ChevronRight className="w-5 h-5" />
@@ -155,7 +160,7 @@ export const WorkQueuePanel: React.FC = () => {
                   className="bg-crm-surface p-3 rounded-lg border border-crm-border hover:border-crm-primary/50 cursor-pointer transition-colors group"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <p className="text-xs font-semibold text-white line-clamp-2 group-hover:text-crm-primary transition-colors">
+                    <p className="text-xs font-semibold text-crm-text line-clamp-2 group-hover:text-crm-primary transition-colors">
                       {item.title}
                     </p>
                     {getItemBadge(item)}
@@ -171,7 +176,7 @@ export const WorkQueuePanel: React.FC = () => {
                           ? 'bg-red-500/15 text-red-400'
                           : item.priority === 'medium'
                           ? 'bg-amber-500/15 text-amber-400'
-                          : 'bg-slate-700 text-slate-300',
+                          : 'bg-crm-border text-crm-text',
                       )}
                     >
                       {item.priority}

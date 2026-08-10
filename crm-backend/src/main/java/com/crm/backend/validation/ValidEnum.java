@@ -15,3 +15,5 @@ public @interface ValidEnum {
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }
+
+

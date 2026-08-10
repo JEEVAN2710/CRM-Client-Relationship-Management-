@@ -22,3 +22,5 @@ public class SalesOverviewDto {
     private BigDecimal averageDealSize;
     private Double winRate;
 }
+
+

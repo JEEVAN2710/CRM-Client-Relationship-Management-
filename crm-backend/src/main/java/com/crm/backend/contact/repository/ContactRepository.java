@@ -49,3 +49,5 @@ public interface ContactRepository extends JpaRepository<Contact, Long>, JpaSpec
     @Query("UPDATE Contact c SET c.isPrimary = false WHERE c.customer.id = :customerId AND c.isDeleted = false")
     void clearPrimaryContactFlagForCustomer(@Param("customerId") Long customerId);
 }
+
+

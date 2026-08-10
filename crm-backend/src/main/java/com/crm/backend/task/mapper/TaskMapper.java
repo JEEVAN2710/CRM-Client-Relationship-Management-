@@ -61,6 +61,26 @@ public class TaskMapper {
         if (task == null) {
             return null;
         }
+        Long custId = null;
+        String compName = null;
+        try {
+            if (task.getCustomer() != null) {
+                custId = task.getCustomer().getId();
+                compName = task.getCustomer().getCompanyName();
+            }
+        } catch (Exception ignored) {}
+
+        Long assigneeId = null;
+        String assigneeName = null;
+        try {
+            if (task.getAssignedTo() != null) {
+                assigneeId = task.getAssignedTo().getId();
+                String fn = task.getAssignedTo().getFirstName() != null ? task.getAssignedTo().getFirstName() : "";
+                String ln = task.getAssignedTo().getLastName() != null ? task.getAssignedTo().getLastName() : "";
+                assigneeName = (fn + " " + ln).trim();
+            }
+        } catch (Exception ignored) {}
+
         return TaskSummaryResponse.builder()
                 .id(task.getId())
                 .taskCode(task.getTaskCode())
@@ -74,12 +94,10 @@ public class TaskMapper {
                 .estimatedHours(task.getEstimatedHours())
                 .actualHours(task.getActualHours())
                 .remarks(task.getRemarks())
-                .customerId(task.getCustomer() != null ? task.getCustomer().getId() : null)
-                .companyName(task.getCustomer() != null ? task.getCustomer().getCompanyName() : null)
-                .assignedToId(task.getAssignedTo() != null ? task.getAssignedTo().getId() : null)
-                .assignedToName(task.getAssignedTo() != null
-                        ? task.getAssignedTo().getFirstName() + " " + task.getAssignedTo().getLastName()
-                        : null)
+                .customerId(custId)
+                .companyName(compName)
+                .assignedToId(assigneeId)
+                .assignedToName(assigneeName)
                 .createdAt(task.getCreatedAt())
                 .build();
     }
@@ -130,3 +148,5 @@ public class TaskMapper {
                 .collect(Collectors.toList());
     }
 }
+
+

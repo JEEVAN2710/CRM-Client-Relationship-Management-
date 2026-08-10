@@ -74,6 +74,7 @@ export interface CreateDealRequest {
   value: number;
   probability: number;
   closeDate?: string;
+  stage?: DealStage;
   lossReason?: string;
   assignedToId?: number;
 }

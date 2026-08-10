@@ -4,3 +4,5 @@ public enum DealStatus {
     ACTIVE,
     CLOSED
 }
+
+

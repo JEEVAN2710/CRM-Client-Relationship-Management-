@@ -18,11 +18,11 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 }) => (
   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
     <div>
-      <h2 className="text-xl font-semibold text-slate-200 flex items-center gap-2">
+      <h2 className="text-xl font-semibold text-crm-text flex items-center gap-2">
         <Icon className={`w-5 h-5 ${iconColor}`} />
         {title}
       </h2>
-      {description && <p className="text-sm text-slate-400 mt-1">{description}</p>}
+      {description && <p className="text-sm text-crm-muted mt-1">{description}</p>}
     </div>
     {action && <div>{action}</div>}
   </div>

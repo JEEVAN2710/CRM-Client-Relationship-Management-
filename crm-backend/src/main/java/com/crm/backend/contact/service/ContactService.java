@@ -50,3 +50,5 @@ public interface ContactService {
      */
     ContactResponse setPrimaryContact(Long id);
 }
+
+

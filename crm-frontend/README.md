@@ -1,127 +1,155 @@
-# Enterprise CRM Frontend System
+# Enterprise CRM & HR Frontend System
 
-React 19 + TypeScript + Vite + Tailwind CSS + Framer Motion frontend for the Enterprise Customer Relationship Management (CRM) System. Inspired by Salesforce, HubSpot, and Microsoft Dynamics with a unique dark-mode visual identity.
-
----
-
-## Technology Stack
-
-| Component | Technology | Version |
-| :--- | :--- | :--- |
-| **Framework** | React | 18.3.x |
-| **Language** | TypeScript | 5.4.x |
-| **Build Tool** | Vite | 5.3.x |
-| **Styling** | Tailwind CSS | 3.4.x |
-| **Animations** | Framer Motion | 12.x |
-| **Charts** | Recharts | 3.x |
-| **Routing** | React Router DOM | 6.x |
-| **HTTP Client** | Axios | 1.7.x |
-| **Table** | TanStack Table | 8.x |
-| **Form Management** | React Hook Form | 7.x |
-| **Validation** | Zod | 3.x |
-| **Notifications** | React Hot Toast | 2.4.x |
-| **Icons** | Lucide React | 0.395.x |
+React 19 + TypeScript + Vite + Tailwind CSS + Framer Motion frontend for the Enterprise CRM and HR Management System. Features real-time STOMP WebSockets, dynamic charts, Kanban pipeline boards, HR workflows, and client-side multi-format data export engines.
 
 ---
 
-## Directory Structure
+## 🛠️ Technology Stack
+
+| Component | Technology | Version | Description |
+| :--- | :--- | :--- | :--- |
+| **Framework** | React | 19.x | Modern UI framework |
+| **Language** | TypeScript | 5.4.x | Type-safe application development |
+| **Build Tool** | Vite | 5.3.x | Lightning-fast development server & bundler |
+| **Styling** | Tailwind CSS | 3.4.x | Custom dark-mode design system (`crm.*` color tokens) |
+| **Real-time WebSockets**| `@stomp/stompjs` | 7.x | Real-time STOMP WebSocket pub/sub messaging |
+| **Animations** | Framer Motion | 12.x | Fluid micro-animations & layout transitions |
+| **Charts & Visuals** | Recharts | 3.x | Interactive area, bar, and pie charts |
+| **Drag & Drop** | `@hello-pangea/dnd` | 16.x | Smooth Kanban drag-and-drop board |
+| **Data Export** | `jsPDF`, `XLSX`, `PapaParse` | Latest | PDF, Excel, and CSV client-side export engines |
+| **Icons** | Lucide React | 0.395.x | Crisp SVG icon library |
+
+---
+
+## 📐 Key Frontend Concepts & Features
+
+### 1. Real-time STOMP Messaging Client (`src/services/websocketService.ts`)
+- Automated connection to `ws://localhost:8080/ws` using `@stomp/stompjs`.
+- Subscribes pages dynamically to background topics:
+  - `/topic/hr-leave` -> Refreshes leave balances and approval queues in real time when leaves are submitted or approved.
+  - `/topic/hr-tasks` -> Updates HR Kanban task cards instantly across browser sessions.
+  - `/topic/notifications` -> Pushes unread notifications directly to the topbar dropdown.
+
+### 2. Multi-Format Data Export Engine (`src/features/hr/employee/pages/HrReportsPage.tsx`)
+- Integrated client-side export capabilities:
+  - **PDF Export**: Generates styled PDF document tables using `jsPDF` and `jspdf-autotable`.
+  - **Excel Export**: Converts filtered datasets into native `.xlsx` workbooks using `XLSX` (`xlsx`).
+  - **CSV Export**: Parses datasets into structured `.csv` files using `PapaParse` (`papaparse`).
+
+### 3. Dynamic HR Reports & Interactive Analytics
+- Interactive Department filter (`ALL` vs. specific departments) and Date Range filter (`Last 30 Days`, `Last 6 Months`, `This Year`).
+- Real-time chart rendering with Recharts for Department Headcount, Hiring vs. Leave Trends, and Employment Status Breakdown.
+
+### 4. Input Guards & Universal Validation
+- **Name Inputs**: Max 15 characters, automatically strips non-letter characters in real-time.
+- **Phone Inputs**: Max 10 digits (`inputMode="numeric"`), automatically strips non-numeric characters.
+- **Postal Code Inputs**: Max 6 digits.
+- **Form Schemas**: Validated using Zod and React Hook Form.
+
+---
+
+## 📂 Full File-by-File Directory Reference
 
 ```
-crm-system/
-└── crm-frontend/
-    ├── package.json // Project dependencies and npm scripts
-    ├── vite.config.ts // Vite bundler configuration
-    ├── tsconfig.json // TypeScript compiler configuration
-    ├── tailwind.config.js // Tailwind CSS theme and custom CRM colors
-    ├── postcss.config.js // PostCSS configuration for Tailwind
-    ├── index.html // Main HTML template
-    ├── README.md // Project documentation
-    └── src/
-        ├── index.css // Global styles and CRM design system utilities
-        ├── main.tsx // React application entry point
-        ├── App.tsx // Root router and global providers
-        ├── types/
-        │   └── crm.types.ts // Shared CRM domain TypeScript interfaces
-        ├── data/
-        │   └── mockData.ts // Static mock data for UI prototyping
-        ├── layouts/
-        │   ├── DashboardLayout.tsx // 3-column shell (Sidebar + Main + Queue)
-        │   ├── Sidebar.tsx // Collapsible navigation sidebar
-        │   ├── Topbar.tsx // Sticky top bar with search and profile
-        │   └── WorkQueuePanel.tsx // Fixed work queue panel (Today/Pinned/Recent)
-        ├── pages/
-        │   ├── DashboardPage.tsx // Main CRM dashboard with stats and charts
-        │   ├── TasksPage.tsx // Task management interface
-        │   ├── LeadsPage.tsx // Leads grid and filtering view
-        │   ├── ContactsPage.tsx // Contacts card grid view
-        │   ├── DealsPage.tsx // Kanban pipeline board for deals
-        │   ├── ReportsPage.tsx // Reports overview cards
-        │   ├── AnalyticsPage.tsx // Full analytical charts and KPIs
-        │   └── SettingsPage.tsx // Application settings panel
-        ├── services/
-        │   └── api.ts // Axios instance with JWT interceptors
-        ├── utils/
-        │   └── storage.ts // LocalStorage wrapper for tokens and user data
-        ├── components/
-        │   └── ui/
-        │       ├── Badge.tsx // Reusable status and role badges
-        │       ├── Modal.tsx // Glassmorphic dialog modal component
-        │       ├── SearchBar.tsx // Debounced search input component
-        │       ├── FilterDropdown.tsx // Filter dropdown select component
-        │       ├── Pagination.tsx // Server-side pagination controls
-        │       ├── EmptyState.tsx // Zero-data fallback card
-        │       ├── ErrorState.tsx // Error alert card with retry action
-        │       ├── Button.tsx // Styled button with loading spinner
-        │       ├── Input.tsx // Text input with inline validation error
-        │       ├── PasswordInput.tsx // Password field with Show/Hide toggle
-        │       └── Loader.tsx // Container loading spinner
-        ├── routes/
-        │   ├── ProtectedRoute.tsx // Route guard for authenticated pages
-        │   └── PublicRoute.tsx // Route guard for public pages (login/register)
-        └── features/
-            ├── auth/
-            │   ├── types/index.ts // Auth domain types
-            │   ├── validation/authSchema.ts // Zod validation schemas for auth forms
-            │   ├── api/authApi.ts // Authentication API endpoints
-            │   ├── context/AuthContext.tsx // React Context for global auth state
-            │   ├── hooks/useAuth.ts // Hook to consume AuthContext
-            │   ├── pages/LoginPage.tsx // Login page component
-            │   └── pages/RegisterPage.tsx // Registration page component
-            ├── user/
-            │   ├── types/user.types.ts // User management domain types
-            │   ├── validation/userSchemas.ts // Zod validation schemas for user forms
-            │   ├── api/userApi.ts // User management API endpoints
-            │   ├── services/userService.ts // Abstraction layer for user API calls
-            │   ├── hooks/useUsers.ts // Hooks for user data fetching and mutations
-            │   ├── components/
-            │   │   ├── UserBadge.tsx // Specific badge for user roles
-            │   │   ├── UserFilterBar.tsx // Filter bar for the users list
-            │   │   ├── UserDeleteModal.tsx // Confirmation modal for deleting users
-            │   │   └── UserForm.tsx // Reusable form for creating/editing users
-            │   └── pages/
-            │       ├── UsersListPage.tsx // Data table view of all users
-            │       ├── CreateUserPage.tsx // Page for creating a new user
-            │       ├── EditUserPage.tsx // Page for editing an existing user
-            │       └── UserDetailPage.tsx // Detailed view of a single user profile
-            ├── customer/
-            │   └── pages/
-            │       └── CustomerDetailPage.tsx // Detailed view of a customer including related deals
-            ├── contact/
-            │   ├── hooks/useContacts.ts // Hook for managing contacts
-            │   └── pages/
-            │       └── ContactDetailPage.tsx // Detailed view of a contact including associated deals
-            ├── lead/
-            │   └── components/
-            │       └── ConvertLeadDialog.tsx // Dialog for converting a lead, optionally creating a deal
-            ├── deal/
-            │   └── api/dealApi.ts // Deal management API endpoints
-            └── dashboard/
-                └── api/dashboardApi.ts // Dashboard metrics API endpoints
+crm-system/crm-frontend/src/
+├── main.tsx                                        # Application entrypoint with React DOM root mounting
+├── App.tsx                                         # Global routes, providers (AuthContext), and Toast container
+├── index.css                                       # Global CSS, custom scrollbars, and CRM design system utilities
+├── types/
+│   └── crm.types.ts                                # Core shared domain interfaces (CRMTask, CRMLead, CRMContact, CRMDeal)
+├── data/
+│   └── mockData.ts                                 # Seed datasets for prototyping and chart fallback telemetries
+├── layouts/                                        # Global Shell Layouts
+│   ├── DashboardLayout.tsx                         # 3-column responsive layout container (Sidebar + Topbar + Queue)
+│   ├── Sidebar.tsx                                 # Collapsible navigation sidebar with role-aware nav items
+│   ├── Topbar.tsx                                  # Glassmorphic top header with global search, notifications, profile
+│   └── WorkQueuePanel.tsx                          # Contextual right panel displaying today's tasks and upcoming meetings
+├── services/                                       # Core Infrastructure Services
+│   ├── api.ts                                      # Axios client instance configured with JWT request/response interceptors
+│   └── websocketService.ts                         # STOMP WebSocket manager over ws://localhost:8080/ws
+├── utils/
+│   └── storage.ts                                  # LocalStorage wrapper for JWT tokens and authenticated user data
+├── components/ui/                                  # Shared Reusable UI Components
+│   ├── Badge.tsx                                   # Status pills (Active, Inactive, Pending) & Role badges (ADMIN, HR, SALES)
+│   ├── Button.tsx                                  # Custom button with loading spinner state
+│   ├── EmptyState.tsx                              # Fallback card when lists are empty
+│   ├── ErrorState.tsx                              # Error alert fallback card with retry action
+│   ├── FilterDropdown.tsx                          # Styled select dropdown for filtering criteria
+│   ├── Input.tsx                                   # Form input with inline validation error styling
+│   ├── Loader.tsx                                  # Container loading spinner component
+│   ├── Modal.tsx                                   # Glassmorphic dialog modal component
+│   ├── Pagination.tsx                              # Server-side pagination control bar
+│   ├── PasswordInput.tsx                           # Password field with Show/Hide toggle
+│   └── SearchBar.tsx                               # Debounced text search input
+├── routes/                                         # Navigation Route Guards
+│   ├── ProtectedRoute.tsx                          # Route guard requiring valid authentication
+│   └── PublicRoute.tsx                             # Route guard redirecting authenticated users away from /login
+├── pages/                                          # Top-Level Page Components
+│   ├── AnalyticsPage.tsx                           # Full analytical charts (Revenue AreaChart, Pipeline BarChart)
+│   ├── CalendarPage.tsx                            # Meetings calendar view
+│   ├── ContactsPage.tsx                            # Contact directory grid view
+│   ├── Dashboard2Page.tsx                          # Advanced executive telemetry dashboard
+│   ├── DashboardPage.tsx                           # Primary CRM dashboard page
+│   ├── DealsPage.tsx                               # Kanban pipeline board for deals with drag-and-drop
+│   ├── LeadsPage.tsx                               # Sales leads tracking view
+│   ├── ReportsPage.tsx                             # High-level reports overview cards
+│   ├── SettingsPage.tsx                            # User & application settings panel
+│   └── TasksPage.tsx                               # Operational tasks management table
+└── features/                                       # Modular Domain Features
+    ├── auth/                                       # Authentication Feature
+    │   ├── api/authApi.ts                          # POST /api/auth/login & /api/auth/register calls
+    │   ├── context/AuthContext.tsx                 # React Context for global auth state
+    │   ├── hooks/useAuth.ts                        # Custom hook to consume AuthContext
+    │   ├── pages/LoginPage.tsx                     # Login form page
+    │   ├── pages/RegisterPage.tsx                  # Registration form page
+    │   ├── types/index.ts                          # Auth domain types
+    │   └── validation/authSchema.ts                # Zod schemas for auth forms
+    ├── customer/                                   # Customer Feature
+    │   └── pages/CustomerDetailPage.tsx            # Customer detail view with associated contacts and deals
+    ├── contact/                                    # Contact Feature
+    │   ├── hooks/useContacts.ts                    # Hook for contact management
+    │   └── pages/ContactDetailPage.tsx             # Contact detail view with associated deals
+    ├── deal/                                       # Deal Pipeline Feature
+    │   └── api/dealApi.ts                          # API calls for deals and stage transitions
+    ├── hr/                                         # HR Workspace Domain
+    │   ├── employee/                               # Employee Management Sub-Feature
+    │   │   ├── components/EmployeeModal.tsx        # Modal form for creating/editing employee records
+    │   │   ├── pages/EmployeeDirectoryPage.tsx     # Filterable employee directory table
+    │   │   ├── pages/HrDashboardPage.tsx           # HR metrics overview dashboard
+    │   │   ├── pages/HrReportsPage.tsx             # Dynamic HR Reports with PDF/Excel/CSV export engines
+    │   │   ├── services/employeeService.ts         # API service for employee endpoints
+    │   │   └── types/employee.types.ts             # TypeScript definitions for employees
+    │   ├── leave/                                  # Leave Management Sub-Feature
+    │   │   ├── pages/MyLeavePage.tsx               # Employee leave balance & leave application form
+    │   │   ├── pages/ManagerLeaveApprovalPage.tsx  # Manager & HR leave approval page with Pending/History tabs
+    │   │   ├── services/leaveService.ts            # API service for leave balances and requests
+    │   │   └── types/leave.types.ts                # TypeScript definitions for leave domain
+    │   └── workqueue/                              # HR Kanban Work Queue Sub-Feature
+    │       ├── pages/HrWorkQueuePage.tsx           # Interactive Kanban work queue with assignee assignment & click-to-edit
+    │       └── services/hrTaskService.ts           # API service for HR task endpoints
+    ├── meeting/                                    # Meetings Feature
+    │   ├── components/MeetingModal.tsx             # Modal form for scheduling meetings
+    │   └── pages/CalendarPage.tsx                  # Interactive meetings calendar
+    ├── notification/                               # Notification Center Feature
+    │   ├── components/NotificationDropdown.tsx     # Topbar notification drawer with real-time STOMP updates
+    │   └── services/notificationService.ts         # API service for notification history and read status
+    ├── user/                                       # User Management Feature
+    │   ├── api/userApi.ts                          # REST integration for user CRUD endpoints (/api/users)
+    │   ├── components/                             # UserBadge, UserFilterBar, UserDeleteModal, UserForm
+    │   ├── hooks/useUsers.ts                       # Custom hooks for user queries and mutations
+    │   ├── pages/                                  # UsersListPage, CreateUserPage, EditUserPage, UserDetailPage
+    │   ├── services/userService.ts                 # Service layer abstraction for user management
+    │   ├── types/user.types.ts                     # TypeScript definitions for users
+    │   └── validation/userSchemas.ts               # Zod validation schemas for user creation/editing
+    └── workspace/                                  # Personal Private Workspace Feature
+        ├── context/WorkspaceContext.tsx            # Context managing user's sticky notes, to-dos, and pinned items
+        ├── pages/WorkspacePage.tsx                 # Private workspace board with interactive sticky notes & to-dos
+        └── services/workspaceService.ts            # API service for private user workspace endpoints
 ```
 
 ---
 
-## Application Routing
+## 🚦 Application Routing
 
 | Route | Component | Auth Required | Description |
 | :--- | :--- | :---: | :--- |
@@ -140,11 +168,18 @@ crm-system/
 | `/users/create` | `CreateUserPage` | ✅ | Create user form |
 | `/users/:id` | `UserDetailPage` | ✅ | User detail view |
 | `/users/:id/edit` | `EditUserPage` | ✅ | Edit user form |
+| `/hr/dashboard` | `HrDashboardPage` | ✅ | HR metrics dashboard |
+| `/hr/employees` | `EmployeeDirectoryPage` | ✅ | Employee directory management |
+| `/hr/leave/my` | `MyLeavePage` | ✅ | Personal leave balances & requests |
+| `/hr/leave/approvals` | `ManagerLeaveApprovalPage` | ✅ | Leave approvals queue (Pending & History) |
+| `/hr/work-queue` | `HrWorkQueuePage` | ✅ | HR Kanban task work queue |
+| `/hr/reports` | `HrReportsPage` | ✅ | Dynamic HR Reports & Export engine |
+| `/workspace` | `WorkspacePage` | ✅ | Private Sticky Notes & To-Dos workspace |
 | `*` | Redirect → `/dashboard` | — | Fallback redirect |
 
 ---
 
-## Design System (`tailwind.config.js` + `index.css`)
+## 🎨 Design System (`tailwind.config.js` + `index.css`)
 
 ### Custom Color Palette (`crm.*`)
 
@@ -189,7 +224,7 @@ crm-system/
 
 ---
 
-## Detailed Component & Function Reference
+## 🔍 Detailed Component & Function Reference
 
 ### 1. Types (`src/types/crm.types.ts`)
 
@@ -526,51 +561,13 @@ TypeScript definitions for `User`, `CreateUserParams`, `UpdateUserParams`, `User
 
 ---
 
-## Development Setup
-
-### Prerequisites
-
-- Node.js 18+
-- npm 9+
-
-### Install Dependencies
+## 🚀 How to Run the Frontend
 
 ```bash
 cd crm-system/crm-frontend
 npm install
-```
-
-### Run Development Server
-
-```bash
 npm run dev
 ```
 
-Server starts at: **http://localhost:5173**
-
-### Build for Production
-
-```bash
-npm run build
-```
-
-Output: `dist/` folder.
-
-### Backend Connection
-
-The frontend connects to the Spring Boot backend at `http://localhost:8080`.
-
-Ensure the backend is running before logging in:
-
-```bash
-cd crm-system/crm-backend
-java -jar target/crm-backend-1.0.0-SNAPSHOT.jar --spring.profiles.active=dev
-```
-
----
-
-## Environment Notes
-
-- `tailwind.config.js`: Extends Tailwind with the `crm.*` custom color palette and default `fontFamily: Inter`.
-- `vite.config.ts`: React plugin configured for fast HMR. No proxy config needed since API base URL is set directly in `src/services/api.ts`.
-- `tsconfig.json`: Strict TypeScript mode with `moduleResolution: bundler`.
+- Local Dev URL: **http://localhost:5173**
+- Backend Connection: Connects to Spring Boot at `http://localhost:8080`.

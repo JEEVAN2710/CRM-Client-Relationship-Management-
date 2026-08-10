@@ -7,7 +7,8 @@ import { Badge } from '../../../components/ui/Badge';
 import { dealApi } from '../../deal/api/dealApi';
 import { CRMDeal } from '../../../types/crm.types';
 import { ActivityTimeline } from '../../activity/components/ActivityTimeline';
-
+import { NotesSection } from '../../note/components/NotesSection';
+import { AttachmentManager } from '../../attachment/components/AttachmentManager';
 export const ContactDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ export const ContactDetailPage: React.FC = () => {
     }
   }, [id, contact]);
 
-  const canEdit = ['ADMIN', 'MANAGER', 'SALES'].includes(currentUser?.role || '');
+  const canEdit = ['ADMIN', 'SALES_MANAGER', 'SALES'].includes(currentUser?.role || '');
 
   if (loading) {
     return <div className="text-center py-12 text-crm-muted">Loading contact details...</div>;
@@ -58,7 +59,7 @@ export const ContactDetailPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button 
             onClick={() => navigate('/contacts')}
-            className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-white transition-colors"
+            className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-crm-text transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
@@ -68,7 +69,7 @@ export const ContactDetailPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-2xl font-bold text-white">{`${contact.firstName} ${contact.lastName}`}</h1>
+                <h1 className="text-2xl font-bold text-crm-text">{`${contact.firstName} ${contact.lastName}`}</h1>
                 <Badge variant={contact.status === 'ACTIVE' ? 'active' : 'inactive'}>{contact.status}</Badge>
                 {contact.isPrimary && <Badge variant="purple">PRIMARY</Badge>}
               </div>
@@ -93,7 +94,7 @@ export const ContactDetailPage: React.FC = () => {
         {/* Left Column: Details */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-crm-card border border-crm-border rounded-xl p-6 space-y-6">
-            <h2 className="text-lg font-semibold text-white">Contact Info</h2>
+            <h2 className="text-lg font-semibold text-crm-text">Contact Info</h2>
             
             <div className="space-y-4">
               <div className="flex items-start gap-3 text-sm">
@@ -109,7 +110,7 @@ export const ContactDetailPage: React.FC = () => {
                   <Phone className="w-5 h-5 text-crm-muted shrink-0" />
                   <div>
                     <p className="text-crm-muted mb-1">Phone</p>
-                    <a href={`tel:${contact.phone}`} className="text-white hover:text-crm-primary transition-colors">{contact.phone}</a>
+                    <a href={`tel:${contact.phone}`} className="text-crm-text hover:text-crm-primary transition-colors">{contact.phone}</a>
                   </div>
                 </div>
               )}
@@ -119,7 +120,7 @@ export const ContactDetailPage: React.FC = () => {
                   <Phone className="w-5 h-5 text-crm-muted shrink-0" />
                   <div>
                     <p className="text-crm-muted mb-1">Mobile</p>
-                    <a href={`tel:${contact.mobile}`} className="text-white hover:text-crm-primary transition-colors">{contact.mobile}</a>
+                    <a href={`tel:${contact.mobile}`} className="text-crm-text hover:text-crm-primary transition-colors">{contact.mobile}</a>
                   </div>
                 </div>
               )}
@@ -128,7 +129,7 @@ export const ContactDetailPage: React.FC = () => {
                 <Building2 className="w-5 h-5 text-crm-muted shrink-0" />
                 <div>
                   <p className="text-crm-muted mb-1">Customer / Company</p>
-                  <p className="text-white font-medium">{contact.companyName}</p>
+                  <p className="text-crm-text font-medium">{contact.companyName}</p>
                 </div>
               </div>
 
@@ -137,7 +138,7 @@ export const ContactDetailPage: React.FC = () => {
                   <MapPin className="w-5 h-5 text-crm-muted shrink-0" />
                   <div>
                     <p className="text-crm-muted mb-1">Department</p>
-                    <p className="text-white">{contact.department}</p>
+                    <p className="text-crm-text">{contact.department}</p>
                   </div>
                 </div>
               )}
@@ -145,22 +146,22 @@ export const ContactDetailPage: React.FC = () => {
           </div>
 
           <div className="bg-crm-card border border-crm-border rounded-xl p-6 space-y-6">
-            <h2 className="text-lg font-semibold text-white">Additional Details</h2>
+            <h2 className="text-lg font-semibold text-crm-text">Additional Details</h2>
             
             <div className="space-y-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-crm-muted">Contact Code</span>
-                <span className="font-mono text-white">{contact.contactCode}</span>
+                <span className="font-mono text-crm-text">{contact.contactCode}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-crm-muted">Preferred Comm.</span>
-                <span className="text-white capitalize">{contact.preferredCommunication.toLowerCase()}</span>
+                <span className="text-crm-text capitalize">{contact.preferredCommunication.toLowerCase()}</span>
               </div>
               
               {contact.birthday && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-crm-muted flex items-center gap-2"><Calendar className="w-4 h-4" /> Birthday</span>
-                  <span className="text-white">{new Date(contact.birthday).toLocaleDateString()}</span>
+                  <span className="text-crm-text">{new Date(contact.birthday).toLocaleDateString()}</span>
                 </div>
               )}
               
@@ -178,7 +179,7 @@ export const ContactDetailPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-6">
           {/* Associated Deals */}
           <div className="bg-crm-card border border-crm-border rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-white mb-4">Associated Deals</h2>
+            <h2 className="text-lg font-semibold text-crm-text mb-4">Associated Deals</h2>
             {dealsLoading ? (
               <p className="text-crm-muted text-sm">Loading deals...</p>
             ) : contactDeals.length === 0 ? (
@@ -192,7 +193,7 @@ export const ContactDetailPage: React.FC = () => {
                   <div key={deal.id} className="bg-crm-surface border border-crm-border rounded-xl p-4 hover:border-crm-primary/50 transition-colors cursor-pointer" onClick={() => navigate('/deals')}>
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <h3 className="font-semibold text-white truncate max-w-[150px] text-sm">{deal.title}</h3>
+                        <h3 className="font-semibold text-crm-text truncate max-w-[150px] text-sm">{deal.title}</h3>
                         <p className="text-xs text-crm-muted">{deal.dealCode}</p>
                       </div>
                       <Badge variant={deal.status === 'ACTIVE' ? 'active' : 'inactive'}>{deal.stage}</Badge>
@@ -206,11 +207,20 @@ export const ContactDetailPage: React.FC = () => {
             )}
           </div>
 
-          {/* Placeholders for Future Modules */}
-          <div className="bg-crm-card border border-crm-border rounded-xl p-6 flex flex-col items-center justify-center min-h-[200px] text-center">
-            <Calendar className="w-12 h-12 text-crm-muted opacity-20 mb-3" />
-            <h3 className="text-lg font-medium text-white mb-1">Tasks & Meetings</h3>
-            <p className="text-sm text-crm-muted">This module will be available soon.</p>
+          {/* Future Meetings Module Placeholder */}
+          <div className="bg-crm-card border border-crm-border rounded-xl p-6 flex flex-col items-center justify-center min-h-[150px] text-center">
+            <Calendar className="w-10 h-10 text-crm-muted opacity-20 mb-3" />
+            <h3 className="text-md font-medium text-crm-text mb-1">Calendar & Meetings</h3>
+            <p className="text-sm text-crm-muted">This module is being implemented.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-crm-card border border-crm-border rounded-xl p-6 h-[700px] flex flex-col">
+              <NotesSection entityType="CONTACT" entityId={id || ''} />
+            </div>
+            <div className="bg-crm-card border border-crm-border rounded-xl p-6 h-[700px] flex flex-col">
+              <AttachmentManager entityType="CONTACT" entityId={id || ''} />
+            </div>
           </div>
           
           <div className="bg-crm-card border border-crm-border rounded-xl p-6 min-h-[400px]">
@@ -221,3 +231,4 @@ export const ContactDetailPage: React.FC = () => {
     </div>
   );
 };
+

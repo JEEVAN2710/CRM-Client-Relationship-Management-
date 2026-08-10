@@ -22,7 +22,7 @@ export const CreateUserPage: React.FC = () => {
       <div className="flex items-center space-x-4">
         <button
           onClick={() => navigate('/users')}
-          className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+          className="p-2 rounded-xl bg-crm-bg border border-crm-border text-crm-muted hover:text-crm-text hover:bg-crm-surface transition-colors"
           title="Back to Users List"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -32,15 +32,15 @@ export const CreateUserPage: React.FC = () => {
             <UserPlus className="w-3.5 h-3.5" />
             <span>User Management</span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Create New User Account</h1>
+          <h1 className="text-2xl font-bold text-crm-text tracking-tight">Create New User Account</h1>
         </div>
       </div>
 
       {/* Main Glassmorphic Form Card */}
-      <div className="glass-card rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl space-y-6">
-        <div className="border-b border-slate-800/80 pb-4">
-          <h2 className="text-base font-semibold text-slate-100">Account Details</h2>
-          <p className="text-xs text-slate-400">
+      <div className="glass-card rounded-2xl p-6 sm:p-8 border border-crm-border shadow-xl space-y-6">
+        <div className="border-b border-crm-border/80 pb-4">
+          <h2 className="text-base font-semibold text-crm-text">Account Details</h2>
+          <p className="text-xs text-crm-muted">
             Fill in the required information to provision a new CRM user account and set initial access privileges.
           </p>
         </div>

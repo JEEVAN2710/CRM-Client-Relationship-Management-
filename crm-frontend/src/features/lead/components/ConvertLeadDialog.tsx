@@ -34,24 +34,24 @@ export const ConvertLeadDialog: React.FC<ConvertLeadDialogProps> = ({
     onConfirm({
       createInitialTask: createTask,
       taskTitle: createTask ? taskTitle : undefined,
-      taskDueDate: createTask && taskDueDate ? new Date(taskDueDate).toISOString() : undefined,
+      taskDueDate: createTask && taskDueDate ? `${taskDueDate}T00:00:00` : undefined,
       taskDescription: createTask ? taskDescription : undefined,
       createDeal,
       dealTitle: createDeal ? dealTitle : undefined,
       dealValue: createDeal && dealValue ? Number(dealValue) : undefined,
-      dealExpectedCloseDate: createDeal && dealExpectedCloseDate ? new Date(dealExpectedCloseDate).toISOString() : undefined
+      dealExpectedCloseDate: createDeal && dealExpectedCloseDate ? dealExpectedCloseDate : undefined
     });
   };
 
   const labelCls = "block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5";
-  const inputCls = "w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-crm-primary transition-colors placeholder:text-crm-muted/50";
+  const inputCls = "w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-sm text-crm-text focus:outline-none focus:border-crm-primary transition-colors placeholder:text-crm-muted/50";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="crm-card w-full max-w-lg p-6 relative flex flex-col gap-4 border border-crm-border shadow-2xl overflow-y-auto max-h-[90vh]">
         <div className="flex items-center justify-between border-b border-crm-border pb-3">
-          <h3 className="text-lg font-bold text-white">Convert Lead</h3>
-          <button onClick={onClose} className="text-crm-muted hover:text-white p-1 rounded-lg transition-colors">
+          <h3 className="text-lg font-bold text-crm-text">Convert Lead</h3>
+          <button onClick={onClose} className="text-crm-muted hover:text-crm-text p-1 rounded-lg transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -69,7 +69,7 @@ export const ConvertLeadDialog: React.FC<ConvertLeadDialogProps> = ({
               onChange={(e) => setCreateTask(e.target.checked)}
               className="w-4 h-4 rounded border-crm-border bg-crm-surface text-crm-primary focus:ring-crm-primary"
             />
-            <label htmlFor="createTaskCheckbox" className="text-sm text-white font-medium cursor-pointer">
+            <label htmlFor="createTaskCheckbox" className="text-sm text-crm-text font-medium cursor-pointer">
               Create an initial follow-up task
             </label>
           </div>
@@ -101,7 +101,7 @@ export const ConvertLeadDialog: React.FC<ConvertLeadDialogProps> = ({
 
               <div>
                 <label className={labelCls}>Task Description</label>
-                <textarea
+                <textarea maxLength={500}
                   rows={2}
                   value={taskDescription}
                   onChange={(e) => setTaskDescription(e.target.value)}
@@ -120,7 +120,7 @@ export const ConvertLeadDialog: React.FC<ConvertLeadDialogProps> = ({
               onChange={(e) => setCreateDeal(e.target.checked)}
               className="w-4 h-4 rounded border-crm-border bg-crm-surface text-crm-primary focus:ring-crm-primary"
             />
-            <label htmlFor="createDealCheckbox" className="text-sm text-white font-medium cursor-pointer">
+            <label htmlFor="createDealCheckbox" className="text-sm text-crm-text font-medium cursor-pointer">
               Create a Deal for this Customer
             </label>
           </div>
@@ -169,7 +169,7 @@ export const ConvertLeadDialog: React.FC<ConvertLeadDialogProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-crm-muted hover:text-white transition-colors border border-crm-border hover:bg-crm-surface"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-crm-muted hover:text-crm-text transition-colors border border-crm-border hover:bg-crm-surface"
             >
               Cancel
             </button>

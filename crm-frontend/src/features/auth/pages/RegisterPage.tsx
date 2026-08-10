@@ -37,7 +37,7 @@ export const RegisterPage: React.FC = () => {
     try {
       const success = await registerAuth(values);
       if (success) {
-        navigate('/dashboard');
+        navigate('/', { replace: true });
       }
     } catch (err: any) {
       setApiError(err?.message || 'An unexpected error occurred during registration.');
@@ -47,20 +47,20 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-950 text-slate-100 relative overflow-hidden">
+    <div className="min-h-screen w-full flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-950 text-crm-text relative overflow-hidden">
       {/* Dynamic Background Effects */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-600/15 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* Main Glassmorphic Registration Card */}
-      <div className="w-full max-w-xl glass-card rounded-2xl p-6 sm:p-10 shadow-2xl border border-slate-800 space-y-6">
+      <div className="w-full max-w-xl glass-card rounded-2xl p-6 sm:p-10 shadow-2xl border border-crm-border space-y-6">
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-gradient-to-br from-brand-500/20 to-purple-500/20 text-brand-400 border border-brand-500/30 mb-2">
             <ShieldCheck className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Create Your Portal Account</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-2xl font-bold tracking-tight text-crm-text">Create Your Portal Account</h1>
+          <p className="text-xs text-crm-muted">
             Sign up to access the Enterprise CRM Portal and workspace modules.
           </p>
         </div>
@@ -126,11 +126,11 @@ export const RegisterPage: React.FC = () => {
 
           {/* Role Selection */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-300">Account Role *</label>
+            <label className="block text-xs font-semibold text-crm-text">Account Role *</label>
             <select
               {...register('role')}
               disabled={isSubmitting}
-              className="w-full rounded-lg bg-slate-900 border border-slate-800 text-slate-100 text-sm px-3 py-2.5 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 cursor-pointer"
+              className="w-full rounded-lg bg-crm-bg border border-crm-border text-crm-text text-sm px-3 py-2.5 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 cursor-pointer"
             >
               <option value="SALES">SALES - Sales Representative</option>
               <option value="SUPPORT">SUPPORT - Customer Support Specialist</option>
@@ -158,8 +158,8 @@ export const RegisterPage: React.FC = () => {
         </form>
 
         {/* Footer Navigation Link */}
-        <div className="text-center pt-2 border-t border-slate-800/80">
-          <p className="text-xs text-slate-400">
+        <div className="text-center pt-2 border-t border-crm-border/80">
+          <p className="text-xs text-crm-muted">
             Already have an account?{' '}
             <Link
               to="/login"

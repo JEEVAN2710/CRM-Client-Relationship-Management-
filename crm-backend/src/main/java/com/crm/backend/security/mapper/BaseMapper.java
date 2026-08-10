@@ -12,3 +12,5 @@ public interface BaseMapper<E, D> {
 
     List<E> toEntityList(List<D> dtoList);
 }
+
+

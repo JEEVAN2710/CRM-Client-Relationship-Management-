@@ -103,3 +103,5 @@ public class ErrorLogService {
         return cause.getClass().getName() + ": " + (cause.getMessage() != null ? cause.getMessage() : "No message");
     }
 }
+
+

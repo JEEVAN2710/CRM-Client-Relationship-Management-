@@ -51,6 +51,7 @@ export const UserForm: React.FC<UserFormProps> = ({
         <Input
           label="First Name *"
           placeholder="John"
+          maxLength={15}
           error={errors.firstName?.message as string}
           {...register('firstName')}
           disabled={isLoading}
@@ -60,6 +61,7 @@ export const UserForm: React.FC<UserFormProps> = ({
         <Input
           label="Last Name *"
           placeholder="Doe"
+          maxLength={15}
           error={errors.lastName?.message as string}
           {...register('lastName')}
           disabled={isLoading}
@@ -70,15 +72,18 @@ export const UserForm: React.FC<UserFormProps> = ({
           label="Email Address *"
           type="email"
           placeholder="john.doe@crm.com"
+          maxLength={35}
           error={errors.email?.message as string}
           {...register('email')}
-          disabled={isLoading || !isCreate} // Email immutable on edit
+          disabled={isLoading || !isCreate}
         />
 
         {/* Phone Number */}
         <Input
           label="Phone Number"
-          placeholder="+1234567890"
+          placeholder="10-digit number"
+          maxLength={10}
+          inputMode="numeric"
           error={errors.phone?.message as string}
           {...register('phone')}
           disabled={isLoading}
@@ -97,11 +102,11 @@ export const UserForm: React.FC<UserFormProps> = ({
 
         {/* Role Selection */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-300">User Role *</label>
+          <label className="block text-xs font-semibold text-crm-text">User Role *</label>
           <select
             {...register('role')}
             disabled={isLoading}
-            className="w-full rounded-lg bg-slate-900 border border-slate-800 text-slate-100 text-sm px-3 py-2.5 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 cursor-pointer"
+            className="w-full rounded-lg bg-crm-bg border border-crm-border text-crm-text text-sm px-3 py-2.5 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 cursor-pointer"
           >
             <option value="ADMIN">ADMIN - Full Access</option>
             <option value="MANAGER">MANAGER - Oversight Access</option>
@@ -115,7 +120,7 @@ export const UserForm: React.FC<UserFormProps> = ({
       </div>
 
       {/* Form Action Buttons */}
-      <div className="flex items-center justify-end space-x-3 pt-4 border-t border-slate-800">
+      <div className="flex items-center justify-end space-x-3 pt-4 border-t border-crm-border">
         <Button variant="outline" size="md" onClick={onCancel} type="button" disabled={isLoading}>
           Cancel
         </Button>

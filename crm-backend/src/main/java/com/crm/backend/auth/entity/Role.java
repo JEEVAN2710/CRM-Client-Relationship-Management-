@@ -2,7 +2,12 @@ package com.crm.backend.auth.entity;
 
 public enum Role {
     ADMIN,
-    MANAGER,
+    CRM_MANAGER,
+    HR_MANAGER,
+    HR_EXECUTIVE,
     SALES,
-    SUPPORT
+    SUPPORT,
+    PROJECT_MANAGER,
+    TEAM_LEAD,
+    EMPLOYEE
 }

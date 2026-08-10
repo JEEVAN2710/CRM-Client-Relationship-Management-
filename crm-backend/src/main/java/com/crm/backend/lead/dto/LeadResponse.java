@@ -46,3 +46,5 @@ public class LeadResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
+
+

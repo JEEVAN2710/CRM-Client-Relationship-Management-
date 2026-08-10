@@ -40,7 +40,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER
      */
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER')")
     @Operation(summary = "Create task", description = "Creates a new task with auto-generated task code TASK-000001 (Admin and Manager only).")
     public ResponseEntity<ApiResponse<TaskResponse>> createTask(@Valid @RequestBody CreateTaskRequest request) {
         TaskResponse response = taskService.createTask(request);
@@ -55,7 +55,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Update task", description = "Updates details of an existing task by ID.")
     public ResponseEntity<ApiResponse<TaskResponse>> updateTask(
             @PathVariable Long id,
@@ -70,7 +70,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Soft delete task", description = "Soft deletes a task record by ID (Admin and Manager only).")
     public ResponseEntity<ApiResponse<Void>> deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
@@ -82,7 +82,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get all tasks", description = "Retrieves a paginated list of active tasks scoped to caller role.")
     public ResponseEntity<ApiResponse<PageResponse<TaskSummaryResponse>>> getAllTasks(
             @RequestParam(defaultValue = "0") int page,
@@ -103,7 +103,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER
      */
     @GetMapping("/team")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Get team tasks", description = "Retrieves paginated tasks assigned to team members (Manager and Admin only).")
     public ResponseEntity<ApiResponse<PageResponse<TaskSummaryResponse>>> getTeamTasks(
             @RequestParam(defaultValue = "0") int page,
@@ -124,7 +124,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get task by ID", description = "Fetches complete task details by ID.")
     public ResponseEntity<ApiResponse<TaskResponse>> getTaskById(@PathVariable Long id) {
         TaskResponse response = taskService.getTask(id);
@@ -136,7 +136,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/my")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get my assigned tasks", description = "Retrieves a paginated list of tasks assigned to the current user.")
     public ResponseEntity<ApiResponse<PageResponse<TaskSummaryResponse>>> getMyTasks(
             @RequestParam(defaultValue = "0") int page,
@@ -157,7 +157,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/customer/{customerId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get tasks by customer", description = "Fetches paginated list of tasks for a customer ID.")
     public ResponseEntity<ApiResponse<PageResponse<TaskSummaryResponse>>> getTasksByCustomer(
             @PathVariable Long customerId,
@@ -179,7 +179,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get tasks by user", description = "Fetches paginated list of tasks assigned to a specific user ID.")
     public ResponseEntity<ApiResponse<PageResponse<TaskSummaryResponse>>> getTasksByUser(
             @PathVariable Long userId,
@@ -201,7 +201,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER (SALES & SUPPORT denied)
      */
     @PatchMapping("/{id}/assign")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Reassign task", description = "Reassigns a task to another user and records assignment history (Admin and Manager only).")
     public ResponseEntity<ApiResponse<TaskResponse>> assignTask(
             @PathVariable Long id,
@@ -216,7 +216,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Change task status", description = "Updates task status and records completion timestamp when COMPLETED.")
     public ResponseEntity<ApiResponse<TaskResponse>> changeTaskStatus(
             @PathVariable Long id,
@@ -231,7 +231,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/history/{taskId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get task assignment history", description = "Fetches the full assignment history audit trail for a task.")
     public ResponseEntity<ApiResponse<List<TaskHistoryResponse>>> getAssignmentHistory(@PathVariable Long taskId) {
         List<TaskHistoryResponse> response = taskService.getAssignmentHistory(taskId);
@@ -243,7 +243,7 @@ public class TaskController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Search tasks", description = "Dynamically searches tasks by code, title, customer name, assigned user, status, priority, task type.")
     public ResponseEntity<ApiResponse<PageResponse<TaskSummaryResponse>>> searchTasks(
             @RequestParam(required = false) String taskCode,

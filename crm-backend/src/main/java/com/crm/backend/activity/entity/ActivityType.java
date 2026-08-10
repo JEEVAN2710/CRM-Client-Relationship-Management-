@@ -11,5 +11,11 @@ public enum ActivityType {
     COMPLETE,
     REOPEN,
     LOGIN,
-    LOGOUT
+    LOGOUT,
+    LEAVE_REQUESTED,
+    LEAVE_APPROVED,
+    LEAVE_REJECTED,
+    PROJECT_TASK_COMPLETED
 }
+
+

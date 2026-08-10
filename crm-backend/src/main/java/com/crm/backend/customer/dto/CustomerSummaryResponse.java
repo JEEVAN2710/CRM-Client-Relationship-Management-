@@ -30,3 +30,5 @@ public class CustomerSummaryResponse {
     private String assignedUserName;
     private LocalDateTime createdAt;
 }
+
+

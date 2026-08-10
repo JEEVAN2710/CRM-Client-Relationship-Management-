@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Search, Filter, Briefcase, Mail, Phone, ExternalLink } from 'lucide-react';
+import { Plus, Search, Filter, Briefcase, Mail, Phone, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { leadApi } from '../api/leadApi';
 import { LeadSummary } from '../types';
 import { toast } from 'react-hot-toast';
+import { useAuth } from '../../auth/context/AuthContext';
 
 export const LeadsListPage: React.FC = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   
   const [leads, setLeads] = useState<LeadSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,13 +51,25 @@ export const LeadsListPage: React.FC = () => {
     fetchLeads();
   };
   
+  const handleDelete = async (id: number) => {
+    if (window.confirm('Are you sure you want to delete this lead?')) {
+      try {
+        await leadApi.deleteLead(id);
+        toast.success('Lead deleted successfully');
+        fetchLeads();
+      } catch (error) {
+        toast.error('Failed to delete lead');
+      }
+    }
+  };
+  
   const canCreate = true;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-1">Leads</h1>
+          <h1 className="text-2xl font-bold text-crm-text mb-1">Leads</h1>
           <p className="text-crm-muted text-sm">Manage potential customers and conversions.</p>
         </div>
         {canCreate && (
@@ -78,7 +92,7 @@ export const LeadsListPage: React.FC = () => {
             placeholder="Search leads..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-crm-surface border border-crm-border text-white text-sm rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-crm-primary transition-colors placeholder:text-crm-muted/50"
+            className="w-full bg-crm-surface border border-crm-border text-crm-text text-sm rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-crm-primary transition-colors placeholder:text-crm-muted/50"
           />
         </form>
         <div className="flex items-center gap-3">
@@ -90,7 +104,7 @@ export const LeadsListPage: React.FC = () => {
                 setStatusFilter(e.target.value);
                 setPage(0);
               }}
-              className="bg-crm-surface border border-crm-border text-white text-sm rounded-lg pl-10 pr-8 py-2 focus:outline-none focus:border-crm-primary transition-colors appearance-none"
+              className="bg-crm-surface border border-crm-border text-crm-text text-sm rounded-lg pl-10 pr-8 py-2 focus:outline-none focus:border-crm-primary transition-colors appearance-none"
             >
               <option value="">All Statuses</option>
               <option value="NEW">New</option>
@@ -131,7 +145,7 @@ export const LeadsListPage: React.FC = () => {
                 leads.map((lead) => (
                   <tr key={lead.id} className="border-b border-crm-border hover:bg-crm-surface/30 transition-colors">
                     <td className="px-6 py-4">
-                      <div className="font-medium text-white">{lead.companyName}</div>
+                      <div className="font-medium text-crm-text">{lead.companyName}</div>
                       <div className="text-xs text-crm-muted mt-0.5">{lead.leadCode}</div>
                       {lead.converted && (
                         <span className="inline-block mt-1 px-2 py-0.5 text-[10px] uppercase font-bold rounded bg-crm-success/20 text-crm-success">
@@ -142,7 +156,7 @@ export const LeadsListPage: React.FC = () => {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <Briefcase className="w-3.5 h-3.5" />
-                        <span className="text-white">{lead.firstName} {lead.lastName}</span>
+                        <span className="text-crm-text">{lead.firstName} {lead.lastName}</span>
                       </div>
                       <div className="flex items-center gap-2 mt-1">
                         <Mail className="w-3.5 h-3.5" />
@@ -154,7 +168,7 @@ export const LeadsListPage: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-crm-border bg-crm-surface text-white">
+                      <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-crm-border bg-crm-surface text-crm-text">
                         {lead.status}
                       </div>
                       {lead.rating && (
@@ -171,12 +185,34 @@ export const LeadsListPage: React.FC = () => {
                       {lead.assignedToName || <span className="text-crm-muted italic">Unassigned</span>}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button
-                        onClick={() => navigate(`/leads/${lead.id}`)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-crm-surface hover:bg-crm-primary/20 border border-crm-border hover:border-crm-primary/50 text-white rounded text-xs transition-colors"
-                      >
-                        View <ExternalLink className="w-3 h-3" />
-                      </button>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          onClick={() => navigate(`/leads/${lead.id}`)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-crm-surface hover:bg-crm-primary/20 border border-crm-border hover:border-crm-primary/50 text-white rounded text-xs transition-colors"
+                        >
+                          View <ExternalLink className="w-3 h-3" />
+                        </button>
+                        
+                        {!lead.converted && (currentUser?.role === 'ADMIN' || currentUser?.role === 'SALES_MANAGER' || currentUser?.role === 'SUPPORT' || (currentUser?.role === 'SALES' && lead.assignedToId === currentUser?.id)) && (
+                          <button
+                            onClick={() => navigate(`/leads/${lead.id}/edit`)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-crm-surface hover:bg-crm-primary/20 border border-crm-border hover:border-crm-primary/50 text-white rounded text-xs transition-colors"
+                            title="Edit Lead"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                        )}
+                        
+                        {!lead.converted && (currentUser?.role === 'ADMIN' || currentUser?.role === 'SALES_MANAGER') && (
+                          <button
+                            onClick={() => handleDelete(lead.id)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-crm-surface hover:bg-crm-danger/20 border border-crm-border hover:border-crm-danger/50 text-crm-danger rounded text-xs transition-colors"
+                            title="Delete Lead"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -191,7 +227,7 @@ export const LeadsListPage: React.FC = () => {
             <button
               onClick={() => setPage(p => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-3 py-1 text-sm bg-crm-surface border border-crm-border rounded hover:text-white disabled:opacity-50"
+              className="px-3 py-1 text-sm bg-crm-surface border border-crm-border rounded hover:text-crm-text disabled:opacity-50"
             >
               Previous
             </button>
@@ -199,7 +235,7 @@ export const LeadsListPage: React.FC = () => {
             <button
               onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
-              className="px-3 py-1 text-sm bg-crm-surface border border-crm-border rounded hover:text-white disabled:opacity-50"
+              className="px-3 py-1 text-sm bg-crm-surface border border-crm-border rounded hover:text-crm-text disabled:opacity-50"
             >
               Next
             </button>
@@ -209,3 +245,4 @@ export const LeadsListPage: React.FC = () => {
     </div>
   );
 };
+

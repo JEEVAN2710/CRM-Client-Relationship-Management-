@@ -21,6 +21,10 @@ spring:
     baseline-version: 0
     validate-on-migrate: false
 
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
 springdoc:
   api-docs:
     path: /api-docs
@@ -35,3 +39,5 @@ logging:
     com.crm.backend: DEBUG
     org.springframework.security: INFO
     org.hibernate.SQL: DEBUG
+
+

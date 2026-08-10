@@ -199,7 +199,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
                 loadActivities(prevPage);
               }}
               disabled={page === 0}
-              className="px-3 py-1.5 text-xs bg-crm-surface border border-crm-border text-crm-muted rounded hover:text-white disabled:opacity-50 transition-colors"
+              className="px-3 py-1.5 text-xs bg-crm-surface border border-crm-border text-crm-muted rounded hover:text-crm-text disabled:opacity-50 transition-colors"
             >
               Previous
             </button>
@@ -213,7 +213,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
                 loadActivities(nextPage);
               }}
               disabled={page >= totalPages - 1}
-              className="px-3 py-1.5 text-xs bg-crm-surface border border-crm-border text-crm-muted rounded hover:text-white disabled:opacity-50 transition-colors"
+              className="px-3 py-1.5 text-xs bg-crm-surface border border-crm-border text-crm-muted rounded hover:text-crm-text disabled:opacity-50 transition-colors"
             >
               Next
             </button>

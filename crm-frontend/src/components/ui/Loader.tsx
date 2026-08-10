@@ -21,7 +21,7 @@ export const Loader: React.FC<LoaderProps> = ({
   const content = (
     <div className="flex flex-col items-center justify-center space-y-3">
       <Loader2 className={`${sizeClasses[size]} text-brand-500 animate-spin`} />
-      {message && <p className="text-sm font-medium text-slate-400">{message}</p>}
+      {message && <p className="text-sm font-medium text-crm-muted">{message}</p>}
     </div>
   );
 

@@ -31,3 +31,5 @@ public class ActivityResponse {
     private Map<String, Object> metadata;
     private LocalDateTime createdAt;
 }
+
+

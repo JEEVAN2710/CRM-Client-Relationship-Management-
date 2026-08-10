@@ -42,7 +42,7 @@ public class CustomerController {
      * @return ResponseEntity with HTTP 201 Created and customer details
      */
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Create customer", description = "Creates a new customer record with auto-generated code (Admin and Manager only).")
     public ResponseEntity<ApiResponse<CustomerResponse>> createCustomer(@Valid @RequestBody CreateCustomerRequest request) {
         CustomerResponse response = customerService.createCustomer(request);
@@ -60,7 +60,7 @@ public class CustomerController {
      * @return ResponseEntity with customer details
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get customer by ID", description = "Fetches complete customer details by ID.")
     public ResponseEntity<ApiResponse<CustomerResponse>> getCustomerById(@PathVariable Long id) {
         CustomerResponse response = customerService.getCustomer(id);
@@ -78,7 +78,7 @@ public class CustomerController {
      * @return ResponseEntity with paginated customer summaries
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get all customers", description = "Retrieves paginated list of active customers.")
     public ResponseEntity<ApiResponse<PageResponse<CustomerSummaryResponse>>> getAllCustomers(
             @RequestParam(defaultValue = "0") int page,
@@ -103,7 +103,7 @@ public class CustomerController {
      * @return ResponseEntity with updated customer details
      */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES')")
     @Operation(summary = "Update customer", description = "Updates an existing customer record by ID (Admin, Manager, Sales).")
     public ResponseEntity<ApiResponse<CustomerResponse>> updateCustomer(
             @PathVariable Long id,
@@ -137,7 +137,7 @@ public class CustomerController {
      * @return ResponseEntity with updated customer details
      */
     @PatchMapping("/{id}/assign/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Assign customer", description = "Assigns or reassigns a customer to an account owner (Admin and Manager only).")
     public ResponseEntity<ApiResponse<CustomerResponse>> assignCustomer(
             @PathVariable Long id,
@@ -156,7 +156,7 @@ public class CustomerController {
      * @return ResponseEntity with updated customer details
      */
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Change customer status", description = "Updates customer lifecycle status (Admin and Manager only).")
     public ResponseEntity<ApiResponse<CustomerResponse>> changeStatus(
             @PathVariable Long id,
@@ -187,7 +187,7 @@ public class CustomerController {
      * @return ResponseEntity with paginated customer search results
      */
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Search customers", description = "Dynamically searches customers with filtering and pagination.")
     public ResponseEntity<ApiResponse<PageResponse<CustomerSummaryResponse>>> searchCustomers(
             @RequestParam(required = false) String companyName,

@@ -32,15 +32,46 @@ public class DealMapper {
             return null;
         }
 
+        Long custId = null;
+        String custName = null;
+        try {
+            if (deal.getCustomer() != null) {
+                custId = deal.getCustomer().getId();
+                custName = deal.getCustomer().getCompanyName();
+            }
+        } catch (Exception ignored) {}
+
+        Long contId = null;
+        String contName = null;
+        try {
+            if (deal.getContact() != null) {
+                contId = deal.getContact().getId();
+                String fn = deal.getContact().getFirstName() != null ? deal.getContact().getFirstName() : "";
+                String ln = deal.getContact().getLastName() != null ? deal.getContact().getLastName() : "";
+                contName = (fn + " " + ln).trim();
+            }
+        } catch (Exception ignored) {}
+
+        Long assigneeId = null;
+        String assigneeName = null;
+        try {
+            if (deal.getAssignedTo() != null) {
+                assigneeId = deal.getAssignedTo().getId();
+                String fn = deal.getAssignedTo().getFirstName() != null ? deal.getAssignedTo().getFirstName() : "";
+                String ln = deal.getAssignedTo().getLastName() != null ? deal.getAssignedTo().getLastName() : "";
+                assigneeName = (fn + " " + ln).trim();
+            }
+        } catch (Exception ignored) {}
+
         return DealResponse.builder()
                 .id(deal.getId())
                 .dealCode(deal.getDealCode())
                 .title(deal.getTitle())
                 .description(deal.getDescription())
-                .customerId(deal.getCustomer() != null ? deal.getCustomer().getId() : null)
-                .customerName(deal.getCustomer() != null ? deal.getCustomer().getCompanyName() : null)
-                .contactId(deal.getContact() != null ? deal.getContact().getId() : null)
-                .contactName(deal.getContact() != null ? (deal.getContact().getFirstName() + " " + deal.getContact().getLastName()).trim() : null)
+                .customerId(custId)
+                .customerName(custName)
+                .contactId(contId)
+                .contactName(contName)
                 .value(deal.getValue())
                 .probability(deal.getProbability())
                 .expectedRevenue(deal.getExpectedRevenue())
@@ -49,8 +80,8 @@ public class DealMapper {
                 .actualCloseDate(deal.getActualCloseDate())
                 .status(deal.getStatus())
                 .lossReason(deal.getLossReason())
-                .assignedToId(deal.getAssignedTo() != null ? deal.getAssignedTo().getId() : null)
-                .assignedToName(deal.getAssignedTo() != null ? (deal.getAssignedTo().getFirstName() + " " + deal.getAssignedTo().getLastName()).trim() : null)
+                .assignedToId(assigneeId)
+                .assignedToName(assigneeName)
                 .createdAt(deal.getCreatedAt())
                 .updatedAt(deal.getUpdatedAt())
                 .build();
@@ -61,17 +92,33 @@ public class DealMapper {
             return null;
         }
 
+        String custName = null;
+        try {
+            if (deal.getCustomer() != null) {
+                custName = deal.getCustomer().getCompanyName();
+            }
+        } catch (Exception ignored) {}
+
+        String assigneeName = null;
+        try {
+            if (deal.getAssignedTo() != null) {
+                String fn = deal.getAssignedTo().getFirstName() != null ? deal.getAssignedTo().getFirstName() : "";
+                String ln = deal.getAssignedTo().getLastName() != null ? deal.getAssignedTo().getLastName() : "";
+                assigneeName = (fn + " " + ln).trim();
+            }
+        } catch (Exception ignored) {}
+
         return DealSummaryResponse.builder()
                 .id(deal.getId())
                 .dealCode(deal.getDealCode())
                 .title(deal.getTitle())
-                .customerName(deal.getCustomer() != null ? deal.getCustomer().getCompanyName() : null)
+                .customerName(custName)
                 .value(deal.getValue())
                 .probability(deal.getProbability())
                 .expectedRevenue(deal.getExpectedRevenue())
                 .stage(deal.getStage())
                 .closeDate(deal.getCloseDate())
-                .assignedToName(deal.getAssignedTo() != null ? (deal.getAssignedTo().getFirstName() + " " + deal.getAssignedTo().getLastName()).trim() : null)
+                .assignedToName(assigneeName)
                 .status(deal.getStatus())
                 .createdAt(deal.getCreatedAt())
                 .build();
@@ -102,3 +149,5 @@ public class DealMapper {
                 .collect(Collectors.toList());
     }
 }
+
+

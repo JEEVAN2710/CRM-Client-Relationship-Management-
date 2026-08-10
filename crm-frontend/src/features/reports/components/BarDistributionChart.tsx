@@ -18,20 +18,33 @@ export const BarDistributionChart: React.FC<BarDistributionChartProps> = ({
   colors = DEFAULT_COLORS,
   height = 300
 }) => (
-  <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-sm mt-4" style={{ height: `${height}px` }}>
-    <h3 className="text-sm font-medium text-slate-400 mb-4">{title}</h3>
-    <ResponsiveContainer width="100%" height="85%">
-      <BarChart data={data} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
-        <XAxis type="number" stroke="#94a3b8" />
-        <YAxis dataKey="name" type="category" stroke="#94a3b8" width={90} />
-        <RechartsTooltip contentStyle={{ backgroundColor: '#1e293b', borderColor: '#334155', color: '#f8fafc' }} cursor={{ fill: '#334155', opacity: 0.4 }} />
-        <Bar dataKey="value" fill="#f59e0b" radius={[0, 4, 4, 0]}>
-          {data.map((_, index) => (
-            <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+  <div className="w-full">
+    {title && <h3 className="text-base font-extrabold text-crm-text mb-4">{title}</h3>}
+    <div className="w-full" style={{ height: `${height}px` }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data || []} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" horizontal={false} />
+          <XAxis type="number" stroke="#ffffff50" tick={{ fill: '#ffffff80', fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis dataKey="name" type="category" stroke="#ffffff50" width={90} tick={{ fill: '#ffffff80', fontSize: 12 }} axisLine={false} tickLine={false} />
+          <RechartsTooltip 
+            contentStyle={{ 
+              backgroundColor: 'rgba(27, 29, 36, 0.85)', 
+              backdropFilter: 'blur(8px)',
+              borderColor: 'rgba(255, 255, 255, 0.1)', 
+              color: '#f8fafc',
+              borderRadius: '0.75rem',
+              boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)'
+            }} 
+            itemStyle={{ color: '#fff', fontWeight: 'bold' }}
+            cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} 
+          />
+          <Bar dataKey="value" fill="#f59e0b" radius={[0, 4, 4, 0]} maxBarSize={40}>
+            {(data || []).map((_, index) => (
+              <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   </div>
 );

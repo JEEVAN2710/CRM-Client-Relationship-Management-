@@ -23,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.crm.backend.common.service.BusinessCodeGeneratorService;
 
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +41,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final UserRepository userRepository;
     private final CustomerMapper customerMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final BusinessCodeGeneratorService businessCodeGeneratorService;
 
     @Override
     @Transactional
@@ -57,10 +59,8 @@ public class CustomerServiceImpl implements CustomerService {
                     .orElseThrow(() -> new ResourceNotFoundException("User", "id", request.getAssignedUserId()));
         }
 
-        String generatedCustomerCode = generateUniqueCustomerCode();
-
         Customer customer = Customer.builder()
-                .customerCode(generatedCustomerCode)
+                .customerCode(businessCodeGeneratorService.generateTempCode())
                 .companyName(request.getCompanyName().trim())
                 .contactPerson(request.getContactPerson().trim())
                 .email(normalizedEmail)
@@ -80,7 +80,9 @@ public class CustomerServiceImpl implements CustomerService {
                 .notes(request.getNotes() != null ? request.getNotes().trim() : null)
                 .build();
 
-        Customer savedCustomer = customerRepository.save(customer);
+        Customer savedCustomer = customerRepository.saveAndFlush(customer);
+        businessCodeGeneratorService.assignCustomerCode(savedCustomer);
+        
         log.info("Customer created successfully with ID: {} and Code: {}", savedCustomer.getId(), savedCustomer.getCustomerCode());
 
         eventPublisher.publishEvent(new CustomerEvent(this, RecordActivityRequest.builder()
@@ -221,21 +223,7 @@ public class CustomerServiceImpl implements CustomerService {
         return customerMapper.toResponse(updatedCustomer);
     }
 
-    /**
-     * Generates a unique customer code in the format CUST-000001.
-     * Finds the maximum existing sequence and increments by 1.
-     *
-     * @return unique customer code string
-     */
-    private synchronized String generateUniqueCustomerCode() {
-        Long maxSeq = customerRepository.findMaxCustomerCodeSequence();
-        long nextSeq = (maxSeq == null) ? 1L : maxSeq + 1L;
-        String candidateCode = String.format("CUST-%06d", nextSeq);
 
-        while (customerRepository.existsByCustomerCode(candidateCode)) {
-            nextSeq++;
-            candidateCode = String.format("CUST-%06d", nextSeq);
-        }
-        return candidateCode;
-    }
 }
+
+

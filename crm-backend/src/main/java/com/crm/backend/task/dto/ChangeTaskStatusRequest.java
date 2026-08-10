@@ -26,3 +26,5 @@ public class ChangeTaskStatusRequest {
     /** Required only when status == COMPLETED; enforced in service layer. */
     private String completionFeedback;
 }
+
+

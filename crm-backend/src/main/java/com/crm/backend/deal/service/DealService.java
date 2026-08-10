@@ -28,3 +28,5 @@ public interface DealService {
 
     DealResponse updateStage(Long id, UpdateDealStageRequest request);
 }
+
+

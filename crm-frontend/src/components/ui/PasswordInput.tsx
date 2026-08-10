@@ -15,7 +15,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, InputProps>(
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="text-slate-400 hover:text-slate-200 focus:outline-none transition-colors"
+            className="text-crm-muted hover:text-crm-text focus:outline-none transition-colors"
             tabIndex={-1}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >

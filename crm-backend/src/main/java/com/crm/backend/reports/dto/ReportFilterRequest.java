@@ -16,3 +16,5 @@ public class ReportFilterRequest {
     private LocalDate endDate;
     private Long assignedToId;
 }
+
+

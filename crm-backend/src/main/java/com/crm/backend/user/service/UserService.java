@@ -25,3 +25,5 @@ public interface UserService {
 
     PageResponse<UserResponse> searchUsers(UserSearchCriteria criteria, Pageable pageable);
 }
+
+

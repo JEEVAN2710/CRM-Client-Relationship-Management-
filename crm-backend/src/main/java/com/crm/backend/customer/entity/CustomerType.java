@@ -9,3 +9,5 @@ public enum CustomerType {
     PARTNER,
     VENDOR
 }
+
+

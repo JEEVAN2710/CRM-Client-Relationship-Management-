@@ -17,3 +17,5 @@ public interface TaskAssignmentHistoryRepository extends JpaRepository<TaskAssig
      */
     List<TaskAssignmentHistory> findByTaskIdOrderByAssignedAtDesc(Long taskId);
 }
+
+

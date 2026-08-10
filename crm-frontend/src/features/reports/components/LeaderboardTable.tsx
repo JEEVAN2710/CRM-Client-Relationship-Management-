@@ -6,10 +6,10 @@ export interface LeaderboardTableProps {
 }
 
 export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({ users }) => (
-  <div className="bg-slate-800 rounded-xl border border-slate-700 shadow-sm overflow-hidden">
+  <div className="bg-crm-surface rounded-xl border border-crm-border shadow-sm overflow-hidden">
     <div className="overflow-x-auto">
-      <table className="w-full text-sm text-left text-slate-300">
-        <thead className="text-xs text-slate-400 uppercase bg-slate-900/50">
+      <table className="w-full text-sm text-left text-crm-text">
+        <thead className="text-xs text-crm-muted uppercase bg-crm-bg/50">
           <tr>
             <th scope="col" className="px-6 py-4 font-medium">Team Member</th>
             <th scope="col" className="px-6 py-4 font-medium text-right">Deals Won</th>
@@ -21,14 +21,14 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({ users }) => 
         <tbody className="divide-y divide-slate-700/50">
           {users.length === 0 ? (
             <tr>
-              <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
+              <td colSpan={5} className="px-6 py-8 text-center text-crm-muted">
                 No performance data recorded for this period
               </td>
             </tr>
           ) : (
             users.map((user, idx) => (
-              <tr key={user.userId || idx} className="hover:bg-slate-700/30 transition-colors">
-                <td className="px-6 py-4 font-medium text-white flex items-center gap-3">
+              <tr key={user.userId || idx} className="hover:bg-crm-border/30 transition-colors">
+                <td className="px-6 py-4 font-medium text-crm-text flex items-center gap-3">
                   <div className="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">
                     {idx + 1}
                   </div>

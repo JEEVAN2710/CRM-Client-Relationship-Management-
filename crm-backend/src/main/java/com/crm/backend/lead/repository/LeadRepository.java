@@ -16,3 +16,5 @@ public interface LeadRepository extends JpaRepository<Lead, Long>, JpaSpecificat
     
     boolean existsByLeadCode(String leadCode);
 }
+
+

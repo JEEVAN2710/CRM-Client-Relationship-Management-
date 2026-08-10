@@ -15,7 +15,7 @@ export const EditLeadPage: React.FC = () => {
   const [users, setUsers] = useState<any[]>([]);
   const { currentUser } = useAuth();
   const userRole = currentUser?.role || 'SUPPORT';
-  const canAssign = userRole === 'ADMIN' || userRole === 'MANAGER';
+  const canAssign = userRole === 'ADMIN' || userRole === 'SALES_MANAGER';
 
   const [formData, setFormData] = useState<UpdateLeadData>({
     companyName: '',
@@ -38,14 +38,22 @@ export const EditLeadPage: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usersRes, leadRes] = await Promise.all([
-          api.get('/api/users', { params: { page: 0, size: 100 } }),
-          leadApi.getLeadById(Number(id))
-        ]);
-        
-        setUsers(usersRes.data.data.content || []);
-        
-        const lead = leadRes.data;
+        // Only fetch user list if admin/manager (Sales/Support get 403 and don't need it)
+        if (canAssign) {
+          const usersRes = await api.get('/api/users', { params: { page: 0, size: 100 } });
+          setUsers(usersRes.data?.data?.content || usersRes.data?.content || []);
+        }
+
+        const leadRes = await leadApi.getLeadById(Number(id));
+        // Handle both wrapped { data: lead } and direct lead responses
+        const lead = leadRes?.data || leadRes;
+
+        if (!lead || (!lead.companyName && !lead.firstName)) {
+          toast.error('Lead not found');
+          navigate('/leads');
+          return;
+        }
+
         if (lead.converted) {
           toast.error('Converted leads cannot be edited');
           navigate(`/leads/${id}`);
@@ -53,14 +61,14 @@ export const EditLeadPage: React.FC = () => {
         }
 
         setFormData({
-          companyName: lead.companyName,
-          firstName: lead.firstName,
-          lastName: lead.lastName,
-          email: lead.email,
-          phone: lead.phone,
+          companyName: lead.companyName || '',
+          firstName: lead.firstName || '',
+          lastName: lead.lastName || '',
+          email: lead.email || '',
+          phone: lead.phone || '',
           website: lead.website || '',
           industry: lead.industry || '',
-          leadSource: lead.leadSource,
+          leadSource: lead.leadSource || 'WEBSITE',
           estimatedValue: lead.estimatedValue,
           assignedToId: lead.assignedToId,
           rating: lead.rating,
@@ -70,21 +78,32 @@ export const EditLeadPage: React.FC = () => {
           description: lead.description || ''
         });
       } catch (err: any) {
-        toast.error('Failed to load lead details');
+        console.error('Failed to load lead for edit:', err);
+        toast.error(err?.response?.data?.message || 'Failed to load lead details');
         navigate('/leads');
       } finally {
         setIsLoading(false);
       }
     };
     if (id) fetchData();
-  }, [id, navigate]);
+  }, [id, navigate, canAssign]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  // Allow only letters and spaces for name fields (max 15 chars)
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    const cleaned = value.replace(/[^a-zA-Z\s]/g, '').slice(0, 15);
+    setFormData(prev => ({ ...prev, [name]: cleaned }));
+  };
+
+  // Allow only digits for phone field (max 10 digits)
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const cleaned = e.target.value.replace(/\D/g, '').slice(0, 10);
+    setFormData(prev => ({ ...prev, phone: cleaned }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -106,57 +125,62 @@ export const EditLeadPage: React.FC = () => {
   };
 
   const labelCls = "block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5";
-  const inputCls = "w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-crm-primary transition-colors placeholder:text-crm-muted/50";
+  const inputCls = "w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-sm text-crm-text focus:outline-none focus:border-crm-primary transition-colors placeholder:text-crm-muted/50";
 
-  if (isLoading) return <div className="text-white p-6">Loading...</div>;
+  if (isLoading) return <div className="text-crm-text p-6">Loading...</div>;
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       <div className="flex items-center gap-4">
-        <button onClick={() => navigate(`/leads/${id}`)} className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-white transition-colors">
+        <button onClick={() => navigate(`/leads/${id}`)} className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-crm-text transition-colors">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-white">Edit Lead</h1>
+          <h1 className="text-2xl font-bold text-crm-text">Edit Lead</h1>
           <p className="text-crm-muted text-sm mt-1">Update the potential customer's details.</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="crm-card p-6 space-y-6">
-          <h3 className="text-sm font-bold text-white border-b border-crm-border pb-2">Primary Details</h3>
+          <h3 className="text-sm font-bold text-crm-text border-b border-crm-border pb-2">Primary Details</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={labelCls}>Company Name *</label>
-              <input type="text" name="companyName" required value={formData.companyName} onChange={handleChange} className={inputCls} />
+              <input type="text" name="companyName" required maxLength={20} value={formData.companyName} onChange={handleNameChange} className={inputCls} />
+              <p className="text-[10px] text-crm-muted mt-1">Letters & spaces only • Max 15 characters</p>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={labelCls}>First Name *</label>
-                <input type="text" name="firstName" maxLength={15} required value={formData.firstName} onChange={handleChange} className={inputCls} />
+                <input type="text" name="firstName" required maxLength={20} value={formData.firstName} onChange={handleNameChange} className={inputCls} />
+                <p className="text-[10px] text-crm-muted mt-1">Letters only • Max 15 chars</p>
               </div>
               <div>
                 <label className={labelCls}>Last Name *</label>
-                <input type="text" name="lastName" maxLength={15} required value={formData.lastName} onChange={handleChange} className={inputCls} />
+                <input type="text" name="lastName" required maxLength={20} value={formData.lastName} onChange={handleNameChange} className={inputCls} />
+                <p className="text-[10px] text-crm-muted mt-1">Letters only • Max 15 chars</p>
               </div>
             </div>
 
             <div>
               <label className={labelCls}>Email *</label>
-              <input type="email" name="email" required value={formData.email} onChange={handleChange} className={inputCls} />
+              <input type="email" name="email" required maxLength={35} value={formData.email} onChange={handleChange} className={inputCls} />
+              <p className="text-[10px] text-crm-muted mt-1">Max 35 characters</p>
             </div>
 
             <div>
               <label className={labelCls}>Phone *</label>
-              <input type="text" name="phone" maxLength={10} required value={formData.phone} onChange={handleChange} className={inputCls} />
+              <input type="text" name="phone" pattern="\\d{10}" title="Must be exactly 10 digits" required maxLength={10} value={formData.phone} onChange={handlePhoneChange} className={inputCls} placeholder="10-digit number" inputMode="numeric" />
+              <p className="text-[10px] text-crm-muted mt-1">Digits only • Exactly 10 numbers</p>
             </div>
           </div>
         </div>
 
         <div className="crm-card p-6 space-y-6">
-          <h3 className="text-sm font-bold text-white border-b border-crm-border pb-2">Additional Information</h3>
+          <h3 className="text-sm font-bold text-crm-text border-b border-crm-border pb-2">Additional Information</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -211,7 +235,7 @@ export const EditLeadPage: React.FC = () => {
         </div>
 
         <div className="crm-card p-6 space-y-6">
-          <h3 className="text-sm font-bold text-white border-b border-crm-border pb-2">Location & Notes</h3>
+          <h3 className="text-sm font-bold text-crm-text border-b border-crm-border pb-2">Location & Notes</h3>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
@@ -229,13 +253,13 @@ export const EditLeadPage: React.FC = () => {
             
             <div className="md:col-span-3">
               <label className={labelCls}>Description / Notes</label>
-              <textarea name="description" rows={4} value={formData.description || ''} onChange={handleChange} className={inputCls} />
+              <textarea maxLength={500} name="description" rows={4} value={formData.description || ''} onChange={handleChange} className={inputCls} />
             </div>
           </div>
         </div>
 
         <div className="flex justify-end gap-4">
-          <button type="button" onClick={() => navigate(`/leads/${id}`)} className="px-6 py-2.5 rounded-lg text-sm font-medium text-crm-muted hover:text-white transition-colors border border-crm-border bg-crm-surface hover:bg-crm-card">
+          <button type="button" onClick={() => navigate(`/leads/${id}`)} className="px-6 py-2.5 rounded-lg text-sm font-medium text-crm-muted hover:text-crm-text transition-colors border border-crm-border bg-crm-surface hover:bg-crm-card">
             Cancel
           </button>
           <button type="submit" disabled={isSubmitting} className="flex items-center gap-2 px-6 py-2.5 bg-crm-primary text-white rounded-lg hover:bg-crm-primary-hover transition-colors shadow-lg shadow-crm-primary/20 text-sm font-medium disabled:opacity-50">
@@ -247,3 +271,4 @@ export const EditLeadPage: React.FC = () => {
     </div>
   );
 };
+

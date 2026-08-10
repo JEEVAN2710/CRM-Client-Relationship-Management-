@@ -79,3 +79,5 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", response));
     }
 }
+
+

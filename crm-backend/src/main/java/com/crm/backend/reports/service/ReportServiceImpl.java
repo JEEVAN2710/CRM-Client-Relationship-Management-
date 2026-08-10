@@ -105,3 +105,5 @@ public class ReportServiceImpl implements ReportService {
         return reportRepository.getActivityAnalytics(filter);
     }
 }
+
+

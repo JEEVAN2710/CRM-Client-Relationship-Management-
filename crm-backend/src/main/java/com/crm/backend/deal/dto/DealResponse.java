@@ -44,3 +44,5 @@ public class DealResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
+
+

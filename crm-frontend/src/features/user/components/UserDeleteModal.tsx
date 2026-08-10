@@ -34,12 +34,12 @@ export const UserDeleteModal: React.FC<UserDeleteModalProps> = ({
       <div className="py-2">
         <p>
           Are you sure you want to delete{' '}
-          <span className="font-semibold text-slate-100">
+          <span className="font-semibold text-crm-text">
             {user.firstName} {user.lastName}
           </span>{' '}
           (<span className="text-brand-400">{user.email}</span>)?
         </p>
-        <p className="text-xs text-slate-400 mt-2">
+        <p className="text-xs text-crm-muted mt-2">
           The user will no longer be able to log in or access CRM features.
         </p>
       </div>

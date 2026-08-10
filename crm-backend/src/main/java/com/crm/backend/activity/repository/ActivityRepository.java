@@ -17,3 +17,5 @@ public interface ActivityRepository extends JpaRepository<Activity, Long>, JpaSp
     
     Page<Activity> findByPerformedByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 }
+
+

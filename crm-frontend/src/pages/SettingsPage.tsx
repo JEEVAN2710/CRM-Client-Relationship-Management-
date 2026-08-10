@@ -104,7 +104,7 @@ export const SettingsPage: React.FC = () => {
           <User className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white">Profile & Security Settings</h1>
+          <h1 className="text-2xl font-bold text-crm-text">Profile & Security Settings</h1>
           <p className="text-sm text-crm-muted">Manage your personal information and update your password</p>
         </div>
       </div>
@@ -122,7 +122,7 @@ export const SettingsPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-white text-base">
+                <span className="font-semibold text-crm-text text-base">
                   {currentUser?.firstName} {currentUser?.lastName}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-crm-primary/15 text-crm-primary font-medium border border-crm-primary/20">
@@ -135,7 +135,7 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <div className="border-t border-crm-border pt-6 space-y-4">
-            <h3 className="text-base font-semibold text-white">Personal Information</h3>
+            <h3 className="text-base font-semibold text-crm-text">Personal Information</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -145,7 +145,7 @@ export const SettingsPage: React.FC = () => {
                   maxLength={15}
                   value={profile.firstName}
                   onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
-                  className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-crm-primary transition-colors text-sm"
+                  className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-crm-text focus:outline-none focus:border-crm-primary transition-colors text-sm"
                   required
                 />
               </div>
@@ -156,7 +156,7 @@ export const SettingsPage: React.FC = () => {
                   maxLength={15}
                   value={profile.lastName}
                   onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
-                  className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-crm-primary transition-colors text-sm"
+                  className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-crm-text focus:outline-none focus:border-crm-primary transition-colors text-sm"
                   required
                 />
               </div>
@@ -191,7 +191,7 @@ export const SettingsPage: React.FC = () => {
                   value={profile.phone}
                   onChange={(e) => setProfile({ ...profile, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                   placeholder="9876543210"
-                  className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-crm-primary transition-colors text-sm"
+                  className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2.5 text-crm-text focus:outline-none focus:border-crm-primary transition-colors text-sm"
                 />
               </div>
             </div>
@@ -201,7 +201,7 @@ export const SettingsPage: React.FC = () => {
           <div className="border-t border-crm-border pt-6 space-y-4">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-crm-primary" />
-              <h3 className="text-base font-semibold text-white">Security & Password</h3>
+              <h3 className="text-base font-semibold text-crm-text">Security & Password</h3>
             </div>
             <p className="text-xs text-crm-muted">
               Leave password fields blank if you only want to update your profile information. Password length limit: 6 to 16 characters.
@@ -217,12 +217,12 @@ export const SettingsPage: React.FC = () => {
                     value={profile.password}
                     onChange={(e) => setProfile({ ...profile, password: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full bg-crm-surface border border-crm-border rounded-lg pl-4 pr-10 py-2.5 text-white focus:outline-none focus:border-crm-primary transition-colors text-sm"
+                    className="w-full bg-crm-surface border border-crm-border rounded-lg pl-4 pr-10 py-2.5 text-crm-text focus:outline-none focus:border-crm-primary transition-colors text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-crm-muted hover:text-white transition-colors cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-crm-muted hover:text-crm-text transition-colors cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -238,12 +238,12 @@ export const SettingsPage: React.FC = () => {
                     value={profile.confirmPassword}
                     onChange={(e) => setProfile({ ...profile, confirmPassword: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full bg-crm-surface border border-crm-border rounded-lg pl-4 pr-10 py-2.5 text-white focus:outline-none focus:border-crm-primary transition-colors text-sm"
+                    className="w-full bg-crm-surface border border-crm-border rounded-lg pl-4 pr-10 py-2.5 text-crm-text focus:outline-none focus:border-crm-primary transition-colors text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-crm-muted hover:text-white transition-colors cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-crm-muted hover:text-crm-text transition-colors cursor-pointer"
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>

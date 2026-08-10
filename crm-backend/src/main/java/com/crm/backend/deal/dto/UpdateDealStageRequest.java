@@ -18,3 +18,5 @@ public class UpdateDealStageRequest {
     
     private String lossReason;
 }
+
+

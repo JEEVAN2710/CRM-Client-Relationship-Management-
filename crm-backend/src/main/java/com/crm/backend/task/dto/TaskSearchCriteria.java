@@ -24,3 +24,5 @@ public class TaskSearchCriteria {
     private TaskPriority priority;
     private TaskType taskType;
 }
+
+

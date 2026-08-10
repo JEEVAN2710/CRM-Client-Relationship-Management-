@@ -1,4 +1,4 @@
-export type UserRole = 'ADMIN' | 'MANAGER' | 'SALES' | 'SUPPORT';
+export type UserRole = 'ADMIN' | 'CRM_MANAGER' | 'HR_EXECUTIVE' | 'HR_MANAGER' | 'SALES' | 'SALES_MANAGER' | 'SUPPORT' | 'PROJECT_MANAGER' | 'TEAM_LEAD' | 'EMPLOYEE';
 
 export interface User {
   id: number;
@@ -51,3 +51,4 @@ export interface PaginatedResponse<T> {
   hasNext: boolean;
   hasPrevious: boolean;
 }
+

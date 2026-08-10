@@ -16,3 +16,5 @@ public interface WorkQueueService {
      */
     List<WorkQueueItemDto> getWorkQueueItems();
 }
+
+

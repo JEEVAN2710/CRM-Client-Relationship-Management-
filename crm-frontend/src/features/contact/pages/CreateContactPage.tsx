@@ -51,12 +51,12 @@ export const CreateContactPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button 
             onClick={() => navigate('/contacts')}
-            className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-white transition-colors"
+            className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-crm-text transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-white">Create Contact</h1>
+            <h1 className="text-2xl font-bold text-crm-text">Create Contact</h1>
             <p className="text-sm text-crm-muted">Add a new contact to a customer account</p>
           </div>
         </div>
@@ -64,14 +64,14 @@ export const CreateContactPage: React.FC = () => {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <div className="bg-crm-card border border-crm-border rounded-xl p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-white border-b border-crm-border pb-2">Basic Information</h2>
+          <h2 className="text-lg font-semibold text-crm-text border-b border-crm-border pb-2">Basic Information</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-crm-muted mb-1">Customer *</label>
               <select
                 {...register('customerId', { valueAsNumber: true })}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
               >
                 <option value="">Select a customer...</option>
                 {customers.map(c => (
@@ -83,7 +83,7 @@ export const CreateContactPage: React.FC = () => {
 
             <div className="flex items-end mb-2 gap-2">
               <input type="checkbox" id="isPrimary" {...register('isPrimary')} className="w-4 h-4 rounded border-crm-border bg-crm-surface text-crm-primary" />
-              <label htmlFor="isPrimary" className="text-sm font-medium text-white">Primary Contact for Customer</label>
+              <label htmlFor="isPrimary" className="text-sm font-medium text-crm-text">Primary Contact for Customer</label>
             </div>
           </div>
 
@@ -92,20 +92,24 @@ export const CreateContactPage: React.FC = () => {
               <label className="block text-sm font-medium text-crm-muted mb-1">First Name *</label>
               <input
                 {...register('firstName')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                maxLength={15}
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
                 placeholder="John"
               />
               {errors.firstName && <p className="text-crm-danger text-xs mt-1">{errors.firstName.message}</p>}
+              <p className="text-[10px] text-crm-muted mt-0.5">Letters only • Max 15 chars</p>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-crm-muted mb-1">Last Name *</label>
               <input
                 {...register('lastName')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                maxLength={15}
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
                 placeholder="Doe"
               />
               {errors.lastName && <p className="text-crm-danger text-xs mt-1">{errors.lastName.message}</p>}
+              <p className="text-[10px] text-crm-muted mt-0.5">Letters only • Max 15 chars</p>
             </div>
           </div>
 
@@ -114,7 +118,7 @@ export const CreateContactPage: React.FC = () => {
               <label className="block text-sm font-medium text-crm-muted mb-1">Designation</label>
               <input
                 {...register('designation')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
                 placeholder="e.g. Director of IT"
               />
             </div>
@@ -122,7 +126,7 @@ export const CreateContactPage: React.FC = () => {
               <label className="block text-sm font-medium text-crm-muted mb-1">Department</label>
               <input
                 {...register('department')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
                 placeholder="e.g. Engineering"
               />
             </div>
@@ -130,7 +134,7 @@ export const CreateContactPage: React.FC = () => {
         </div>
 
         <div className="bg-crm-card border border-crm-border rounded-xl p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-white border-b border-crm-border pb-2">Contact Details</h2>
+          <h2 className="text-lg font-semibold text-crm-text border-b border-crm-border pb-2">Contact Details</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -138,17 +142,19 @@ export const CreateContactPage: React.FC = () => {
               <input
                 {...register('email')}
                 type="email"
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                maxLength={35}
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
                 placeholder="john.doe@example.com"
               />
               {errors.email && <p className="text-crm-danger text-xs mt-1">{errors.email.message}</p>}
+              <p className="text-[10px] text-crm-muted mt-0.5">Max 35 characters</p>
             </div>
             
             <div>
               <label className="block text-sm font-medium text-crm-muted mb-1">Preferred Communication</label>
               <select
                 {...register('preferredCommunication')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
               >
                 <option value="EMAIL">Email</option>
                 <option value="PHONE">Phone</option>
@@ -163,17 +169,23 @@ export const CreateContactPage: React.FC = () => {
               <label className="block text-sm font-medium text-crm-muted mb-1">Phone</label>
               <input
                 {...register('phone')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
-                placeholder="+1 234 567 8900"
+                maxLength={10}
+                inputMode="numeric"
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
+                placeholder="10-digit number"
               />
+              <p className="text-[10px] text-crm-muted mt-0.5">Digits only • 10 numbers</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-crm-muted mb-1">Mobile</label>
               <input
                 {...register('mobile')}
-                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
-                placeholder="+1 987 654 3210"
+                maxLength={10}
+                inputMode="numeric"
+                className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
+                placeholder="10-digit number"
               />
+              <p className="text-[10px] text-crm-muted mt-0.5">Digits only • 10 numbers</p>
             </div>
           </div>
 
@@ -182,7 +194,7 @@ export const CreateContactPage: React.FC = () => {
             <input
               {...register('linkedinUrl')}
               type="url"
-              className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary"
+              className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary"
               placeholder="https://linkedin.com/in/johndoe"
             />
             {errors.linkedinUrl && <p className="text-crm-danger text-xs mt-1">{errors.linkedinUrl.message}</p>}
@@ -190,12 +202,11 @@ export const CreateContactPage: React.FC = () => {
 
           <div>
             <label className="block text-sm font-medium text-crm-muted mb-1">Notes</label>
-            <textarea
+            <textarea maxLength={500}
               {...register('notes')}
               rows={3}
-              className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-crm-primary resize-none"
-              placeholder="Additional information..."
-            ></textarea>
+              className="w-full bg-crm-surface border border-crm-border rounded-lg px-4 py-2 text-sm text-crm-text focus:outline-none focus:border-crm-primary resize-none"
+              placeholder="Additional information..."></textarea>
           </div>
         </div>
 
@@ -203,7 +214,7 @@ export const CreateContactPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/contacts')}
-            className="px-6 py-2 bg-crm-surface border border-crm-border rounded-lg font-medium text-white hover:bg-crm-border transition-colors"
+            className="px-6 py-2 bg-crm-surface border border-crm-border rounded-lg font-medium text-crm-text hover:bg-crm-border transition-colors"
           >
             Cancel
           </button>

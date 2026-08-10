@@ -7,3 +7,5 @@ public class CustomerEvent extends BaseActivityEvent {
         super(source, request);
     }
 }
+
+

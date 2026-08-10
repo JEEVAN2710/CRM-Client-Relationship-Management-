@@ -30,10 +30,12 @@ public class WorkQueueController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'PROJECT_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get role-based work queue", description = "Returns dynamic work queue items (Admin: all, Manager: team, Sales/Support: personal).")
     public ResponseEntity<ApiResponse<List<WorkQueueItemDto>>> getWorkQueue() {
         List<WorkQueueItemDto> response = workQueueService.getWorkQueueItems();
         return ResponseEntity.ok(ApiResponse.success("Work queue items retrieved successfully", response));
     }
 }
+
+

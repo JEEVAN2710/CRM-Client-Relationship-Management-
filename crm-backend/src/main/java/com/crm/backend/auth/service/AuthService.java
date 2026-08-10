@@ -14,3 +14,5 @@ public interface AuthService {
 
     UserDto updateProfile(String userEmail, UpdateProfileRequest request);
 }
+
+

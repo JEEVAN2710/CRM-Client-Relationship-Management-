@@ -16,3 +16,5 @@ public class ChangeCustomerStatusRequest {
     @NotNull(message = "Status is required")
     private CustomerStatus status;
 }
+
+

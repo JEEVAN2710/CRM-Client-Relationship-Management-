@@ -42,3 +42,5 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     @Query("SELECT MAX(CAST(SUBSTRING(t.taskCode, 6) AS long)) FROM Task t WHERE t.taskCode LIKE 'TASK-%'")
     Long findMaxTaskCodeSequence();
 }
+
+

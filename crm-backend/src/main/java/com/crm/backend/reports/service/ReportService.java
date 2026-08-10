@@ -18,3 +18,5 @@ public interface ReportService {
     List<UserPerformanceDto> getUserPerformance(ReportFilterRequest filter);
     ActivityAnalyticsDto getActivityAnalytics(ReportFilterRequest filter);
 }
+
+

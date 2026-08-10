@@ -34,7 +34,7 @@ public class ActivityController {
         Pageable pageable = PageRequest.of(page, size, sort);
         PageResponse<ActivityResponse> activities = activityService.getAllActivities(pageable);
         
-        return ResponseEntity.ok(ApiResponse.success("Activities fetched successfully", activities));
+        return ResponseEntity.ok(ApiResponse.success("Activities search fetched successfully", activities));
     }
 
     @GetMapping("/recent")
@@ -88,3 +88,5 @@ public class ActivityController {
         return ResponseEntity.ok(ApiResponse.success("Search results fetched successfully", activities));
     }
 }
+
+

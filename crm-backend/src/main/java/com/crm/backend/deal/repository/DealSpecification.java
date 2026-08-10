@@ -3,6 +3,7 @@ package com.crm.backend.deal.repository;
 import com.crm.backend.deal.entity.Deal;
 import com.crm.backend.deal.entity.DealStage;
 import com.crm.backend.deal.entity.DealStatus;
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.util.StringUtils;
@@ -31,8 +32,8 @@ public class DealSpecification {
                 Predicate titleMatch = cb.like(cb.lower(root.get("title")), searchStr);
                 Predicate descMatch = cb.like(cb.lower(root.get("description")), searchStr);
                 
-                // Join customer for company name search
-                Predicate companyMatch = cb.like(cb.lower(root.join("customer").get("companyName")), searchStr);
+                // Join customer for company name search (LEFT JOIN to avoid missing customer issue)
+                Predicate companyMatch = cb.like(cb.lower(root.join("customer", JoinType.LEFT).get("companyName")), searchStr);
                 
                 predicates.add(cb.or(codeMatch, titleMatch, descMatch, companyMatch));
             }
@@ -46,14 +47,16 @@ public class DealSpecification {
             }
 
             if (assignedTo != null) {
-                predicates.add(cb.equal(root.join("assignedTo").get("id"), assignedTo));
+                predicates.add(cb.equal(root.join("assignedTo", JoinType.LEFT).get("id"), assignedTo));
             }
 
             if (customerId != null) {
-                predicates.add(cb.equal(root.join("customer").get("id"), customerId));
+                predicates.add(cb.equal(root.join("customer", JoinType.LEFT).get("id"), customerId));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 }
+
+

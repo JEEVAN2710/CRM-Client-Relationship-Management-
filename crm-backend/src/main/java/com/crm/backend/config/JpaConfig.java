@@ -15,3 +15,5 @@ public class JpaConfig {
         return () -> Optional.ofNullable(SecurityUtils.getCurrentUsername()).or(() -> Optional.of("SYSTEM"));
     }
 }
+
+

@@ -21,8 +21,8 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variants = {
     primary: 'bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white shadow-lg shadow-brand-500/25 focus:ring-brand-500 active:scale-[0.99]',
-    secondary: 'bg-slate-800 hover:bg-slate-700 text-slate-100 focus:ring-slate-500',
-    outline: 'border border-slate-700 hover:bg-slate-800/60 text-slate-200 focus:ring-brand-500',
+    secondary: 'bg-crm-surface hover:bg-crm-border text-crm-text focus:ring-slate-500',
+    outline: 'border border-crm-border hover:bg-crm-surface/60 text-crm-text focus:ring-brand-500',
     danger: 'bg-red-600 hover:bg-red-500 text-white focus:ring-red-500',
   };
 

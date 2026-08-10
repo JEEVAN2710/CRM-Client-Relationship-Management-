@@ -1,5 +1,5 @@
 import { api } from '../../../services/api';
-import { AuthenticationResponse, LoginCredentials, User } from '../types';
+import { AuthenticationResponse, LoginCredentials, User, Role } from '../types';
 
 export interface RegisterRequest {
   firstName: string;
@@ -7,7 +7,7 @@ export interface RegisterRequest {
   email: string;
   phone?: string;
   password: string;
-  role: 'ADMIN' | 'MANAGER' | 'SALES' | 'SUPPORT';
+  role: Role;
 }
 
 export interface UpdateProfileRequest {
@@ -54,3 +54,4 @@ export const updateProfileApi = async (
   );
   return response.data;
 };
+

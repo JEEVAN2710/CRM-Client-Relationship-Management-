@@ -26,3 +26,5 @@ public class EnumValidator implements ConstraintValidator<ValidEnum, String> {
         return acceptedValues.contains(value);
     }
 }
+
+

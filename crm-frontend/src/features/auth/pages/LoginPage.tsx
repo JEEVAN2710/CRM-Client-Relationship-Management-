@@ -34,7 +34,7 @@ export const LoginPage: React.FC = () => {
     try {
       const success = await login(data);
       if (success) {
-        navigate('/dashboard', { replace: true });
+        navigate('/', { replace: true });
       }
     } catch (err: any) {
       setApiError(
@@ -59,10 +59,10 @@ export const LoginPage: React.FC = () => {
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-400 text-white shadow-lg shadow-brand-500/30 mb-2">
               <ShieldCheck className="w-8 h-8" />
             </div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
+            <h1 className="text-2xl font-bold text-crm-text tracking-tight">
               Enterprise CRM
             </h1>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-crm-muted">
               Sign in to manage your customer relationships & operations
             </p>
           </div>
@@ -118,7 +118,7 @@ export const LoginPage: React.FC = () => {
           </form>
 
           {/* Card Footer with Sign Up Link */}
-          <div className="mt-8 pt-6 border-t border-slate-800 text-center text-xs text-slate-400">
+          <div className="mt-8 pt-6 border-t border-crm-border text-center text-xs text-crm-muted">
             Don't have an account yet?{' '}
             <Link
               to="/register"

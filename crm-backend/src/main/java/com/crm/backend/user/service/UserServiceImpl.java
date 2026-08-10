@@ -22,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import com.crm.backend.hr.employee.repository.EmployeeRepository;
+import com.crm.backend.hr.leave.repository.LeaveRequestRepository;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserManagementMapper userMapper;
+    private final EmployeeRepository employeeRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
 
     @Override
     @Transactional
@@ -93,12 +98,25 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deleteUser(Long id) {
-        log.info("Hard deleting user with ID: {}", id);
+        log.info("Deleting user and cleaning up linked HR data with ID: {}", id);
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
 
-        userRepository.delete(user);
-        log.info("User deleted successfully from database with ID: {}", id);
+        user.setDeleted(true);
+        userRepository.save(user);
+
+        // Also soft delete linked Employee and their LeaveRequests
+        employeeRepository.findByUserIdAndIsDeletedFalse(id).ifPresent(emp -> {
+            emp.setDeleted(true);
+            employeeRepository.save(emp);
+
+            leaveRequestRepository.findByEmployeeIdActive(emp.getId()).forEach(l -> {
+                l.setDeleted(true);
+                leaveRequestRepository.save(l);
+            });
+        });
+
+        log.info("User and associated employee/leave data deleted successfully for ID: {}", id);
     }
 
     @Override
@@ -136,3 +154,5 @@ public class UserServiceImpl implements UserService {
         return PageResponse.from(page, mappedContent);
     }
 }
+
+

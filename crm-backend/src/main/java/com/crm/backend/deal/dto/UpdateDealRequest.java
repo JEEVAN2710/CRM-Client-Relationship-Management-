@@ -44,3 +44,5 @@ public class UpdateDealRequest {
 
     private Long assignedToId;
 }
+
+

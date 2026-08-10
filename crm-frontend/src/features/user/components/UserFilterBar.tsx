@@ -10,7 +10,7 @@ export interface UserFilterBarProps {
 
 const roleOptions: FilterOption[] = [
   { label: 'ADMIN', value: 'ADMIN' },
-  { label: 'MANAGER', value: 'MANAGER' },
+  { label: 'SALES_MANAGER', value: 'SALES_MANAGER' },
   { label: 'SALES', value: 'SALES' },
   { label: 'SUPPORT', value: 'SUPPORT' },
 ];
@@ -26,7 +26,7 @@ export const UserFilterBar: React.FC<UserFilterBarProps> = ({
   onFilterChange,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 glass-card rounded-2xl border border-slate-800">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 glass-card rounded-2xl border border-crm-border">
       {/* Search Input */}
       <div className="w-full sm:w-80">
         <SearchBar
@@ -59,3 +59,4 @@ export const UserFilterBar: React.FC<UserFilterBarProps> = ({
     </div>
   );
 };
+

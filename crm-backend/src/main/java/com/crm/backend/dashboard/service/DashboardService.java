@@ -14,3 +14,5 @@ public interface DashboardService {
      */
     DashboardResponse getDashboardMetrics();
 }
+
+

@@ -21,3 +21,5 @@ public class UserPerformanceDto {
     private BigDecimal revenueGenerated;
     private Long completedTasks;
 }
+
+

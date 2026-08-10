@@ -29,8 +29,10 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        log.info("DataSeeder [DEV]: Resetting all user passwords to '{}' and enabling all accounts...", DEV_PASSWORD);
-
+        log.info("DataSeeder [DEV]: Auto password reset is turned OFF.");
+        
+        // Uncomment the below if you ever need to forcefully reset all user passwords to 'password'
+        /*
         List<User> allUsers = userRepository.findAll();
         String encodedPassword = passwordEncoder.encode(DEV_PASSWORD);
 
@@ -43,5 +45,8 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         log.info("DataSeeder: Done. {} accounts processed.", allUsers.size());
+        */
     }
 }
+
+

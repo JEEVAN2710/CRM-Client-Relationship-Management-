@@ -4,15 +4,73 @@
 
 body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  color-scheme: dark;
+  color: var(--crm-text);
+  background-color: var(--crm-bg);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+:root {
+    /* Light Mode Variables */
+  --crm-bg: #F3F4F6;
+  --crm-bg-rgb: 243 244 246;
+  --crm-surface: #FFFFFF;
+  --crm-surface-rgb: 255 255 255;
+  --crm-card: #F9FAFB;
+  --crm-card-rgb: 249 250 251;
+  --crm-border: #E5E7EB;
+  --crm-border-rgb: 229 231 235;
+  --crm-primary: #5B7FFF;
+  --crm-primary-rgb: 91 127 255;
+  --crm-primary-hover: #4A6AE8;
+  --crm-primary-hover-rgb: 74 106 232;
+  --crm-success: #22C55E;
+  --crm-success-rgb: 34 197 94;
+  --crm-danger: #EF4444;
+  --crm-danger-rgb: 239 68 68;
+  --crm-warning: #F59E0B;
+  --crm-warning-rgb: 245 158 11;
+  --crm-text: #111827;
+  --crm-text-rgb: 17 24 39;
+  --crm-muted: #6B7280;
+  --crm-muted-rgb: 107 114 128;
+  --crm-accent: #7C3AED;
+  --crm-accent-rgb: 124 58 237;
+}
+
+.dark {
+    /* Dark Mode Variables (Matching original SaaS theme) */
+  --crm-bg: #17191F;
+  --crm-bg-rgb: 23 25 31;
+  --crm-surface: #1B1D24;
+  --crm-surface-rgb: 27 29 36;
+  --crm-card: #20232B;
+  --crm-card-rgb: 32 35 43;
+  --crm-border: #303440;
+  --crm-border-rgb: 48 52 64;
+  --crm-primary: #5B7FFF;
+  --crm-primary-rgb: 91 127 255;
+  --crm-primary-hover: #4A6AE8;
+  --crm-primary-hover-rgb: 74 106 232;
+  --crm-success: #22C55E;
+  --crm-success-rgb: 34 197 94;
+  --crm-danger: #EF4444;
+  --crm-danger-rgb: 239 68 68;
+  --crm-warning: #F59E0B;
+  --crm-warning-rgb: 245 158 11;
+  --crm-text: #F5F5F5;
+  --crm-text-rgb: 245 245 245;
+  --crm-muted: #A3A8B8;
+  --crm-muted-rgb: 163 168 184;
+  --crm-accent: #7C3AED;
+  --crm-accent-rgb: 124 58 237;
 }
 
 /* Glassmorphism custom utilities */
 .glass-card {
-  background: rgba(15, 23, 42, 0.75);
+  background: var(--crm-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--crm-border);
 }
 
 .glass-glow {
@@ -21,14 +79,19 @@ body {
 
 /* CRM Design System */
 .crm-card {
-  background-color: #20232B;
-  border: 1px solid #303440;
+  background-color: var(--crm-card);
+  border: 1px solid var(--crm-border);
   border-radius: 1rem;
+  box-shadow: 0 4px 24px 0 rgba(0,0,0,0.1);
+}
+.dark .crm-card {
   box-shadow: 0 4px 24px 0 rgba(0,0,0,0.32);
 }
+
 .crm-surface {
-  background-color: #1B1D24;
+  background-color: var(--crm-surface);
 }
+
 .crm-sidebar-item {
   display: flex;
   align-items: center;
@@ -37,24 +100,28 @@ body {
   border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #A3A8B8;
+  color: var(--crm-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .crm-sidebar-item:hover {
   background-color: rgba(91,127,255,0.08);
-  color: #F5F5F5;
+  color: var(--crm-text);
 }
 .crm-sidebar-item.active {
   background-color: rgba(91,127,255,0.15);
-  color: #5B7FFF;
+  color: var(--crm-primary);
 }
+
 .crm-stat-card {
-  background: linear-gradient(135deg, #20232B 0%, #1B1D24 100%);
-  border: 1px solid #303440;
+  background: var(--crm-card);
+  border: 1px solid var(--crm-border);
   border-radius: 1rem;
   padding: 1.5rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.dark .crm-stat-card {
+  background: linear-gradient(135deg, var(--crm-card) 0%, var(--crm-surface) 100%);
 }
 .crm-stat-card:hover {
   transform: translateY(-2px);
@@ -68,14 +135,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #17191F;
+  background: var(--crm-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #303440;
+  background: var(--crm-border);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #A3A8B8;
+  background: var(--crm-muted);
 }

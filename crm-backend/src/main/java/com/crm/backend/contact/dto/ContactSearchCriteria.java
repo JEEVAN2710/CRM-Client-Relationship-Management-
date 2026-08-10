@@ -25,3 +25,5 @@ public class ContactSearchCriteria {
     private ContactStatus status;
     private PreferredCommunication preferredCommunication;
 }
+
+

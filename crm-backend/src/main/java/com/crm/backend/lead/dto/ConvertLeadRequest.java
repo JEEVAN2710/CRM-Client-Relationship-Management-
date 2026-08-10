@@ -24,3 +24,5 @@ public class ConvertLeadRequest {
     private java.math.BigDecimal dealValue;
     private java.time.LocalDate dealExpectedCloseDate;
 }
+
+

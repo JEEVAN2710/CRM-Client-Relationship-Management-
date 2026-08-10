@@ -28,10 +28,12 @@ public class DashboardController {
      * Accessible by: ADMIN, MANAGER, SALES, SUPPORT
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'SALES', 'SUPPORT')")
     @Operation(summary = "Get role-based dashboard stats", description = "Returns role-scoped dashboard metrics (Admin, Manager, Sales, Support).")
     public ResponseEntity<ApiResponse<DashboardResponse>> getDashboardData() {
         DashboardResponse response = dashboardService.getDashboardMetrics();
         return ResponseEntity.ok(ApiResponse.success("Dashboard metrics retrieved successfully", response));
     }
 }
+
+

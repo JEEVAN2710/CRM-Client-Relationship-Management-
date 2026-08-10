@@ -76,7 +76,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ data }) => {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex justify-center w-full rounded-md border border-slate-700 shadow-sm px-4 py-2 bg-slate-800 text-sm font-medium text-slate-200 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-blue-500 transition-colors"
+          className="inline-flex justify-center w-full rounded-md border border-crm-border shadow-sm px-4 py-2 bg-crm-surface text-sm font-medium text-crm-text hover:bg-crm-border focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-blue-500 transition-colors"
         >
           <Download className="mr-2 -ml-1 h-5 w-5" aria-hidden="true" />
           Export
@@ -84,30 +84,30 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ data }) => {
       </div>
 
       {isOpen && (
-        <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-slate-800 ring-1 ring-black ring-opacity-5 divide-y divide-slate-700 z-10 border border-slate-700">
+        <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-crm-surface ring-1 ring-black ring-opacity-5 divide-y divide-slate-700 z-10 border border-crm-border">
           <div className="py-1" role="menu" aria-orientation="vertical">
             <button
               onClick={handleExportPDF}
-              className="group flex items-center w-full px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
+              className="group flex items-center w-full px-4 py-2 text-sm text-crm-text hover:bg-crm-border hover:text-crm-text"
               role="menuitem"
             >
-              <FileText className="mr-3 h-5 w-5 text-slate-400 group-hover:text-white" aria-hidden="true" />
+              <FileText className="mr-3 h-5 w-5 text-crm-muted group-hover:text-crm-text" aria-hidden="true" />
               Export as PDF
             </button>
             <button
               onClick={handleExportExcel}
-              className="group flex items-center w-full px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
+              className="group flex items-center w-full px-4 py-2 text-sm text-crm-text hover:bg-crm-border hover:text-crm-text"
               role="menuitem"
             >
-              <FileSpreadsheet className="mr-3 h-5 w-5 text-slate-400 group-hover:text-white" aria-hidden="true" />
+              <FileSpreadsheet className="mr-3 h-5 w-5 text-crm-muted group-hover:text-crm-text" aria-hidden="true" />
               Export as Excel
             </button>
             <button
               onClick={handleExportCSV}
-              className="group flex items-center w-full px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white"
+              className="group flex items-center w-full px-4 py-2 text-sm text-crm-text hover:bg-crm-border hover:text-crm-text"
               role="menuitem"
             >
-              <File className="mr-3 h-5 w-5 text-slate-400 group-hover:text-white" aria-hidden="true" />
+              <File className="mr-3 h-5 w-5 text-crm-muted group-hover:text-crm-text" aria-hidden="true" />
               Export as CSV
             </button>
           </div>

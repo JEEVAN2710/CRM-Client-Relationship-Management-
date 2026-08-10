@@ -24,7 +24,9 @@ export const LeadDetailPage: React.FC = () => {
       try {
         if (!id) return;
         const res = await leadApi.getLeadById(Number(id));
-        setLead(res.data);
+        // Handle both wrapped { data: lead } and direct lead responses
+        const lead = res?.data || res;
+        setLead(lead);
       } catch (error) {
         toast.error('Failed to load lead details');
         navigate('/leads');
@@ -63,13 +65,13 @@ export const LeadDetailPage: React.FC = () => {
 
   const canEdit = !lead?.converted && (
     userRole === 'ADMIN' || 
-    userRole === 'MANAGER' || 
+    userRole === 'SALES_MANAGER' || 
     userRole === 'SUPPORT' || 
     (userRole === 'SALES' && lead?.assignedToId === currentUser?.id)
   );
   
-  const canConvert = (userRole === 'ADMIN' || userRole === 'MANAGER') && lead?.status === 'QUALIFIED' && !lead?.converted;
-  const canDelete = (userRole === 'ADMIN' || userRole === 'MANAGER') && !lead?.converted;
+  const canConvert = (userRole === 'ADMIN' || userRole === 'SALES_MANAGER') && lead?.status === 'QUALIFIED' && !lead?.converted;
+  const canDelete = (userRole === 'ADMIN' || userRole === 'SALES_MANAGER') && !lead?.converted;
 
   const handleDelete = async () => {
     if (window.confirm('Are you sure you want to delete this lead?')) {
@@ -83,7 +85,7 @@ export const LeadDetailPage: React.FC = () => {
     }
   };
 
-  if (loading) return <div className="text-white p-6">Loading lead...</div>;
+  if (loading) return <div className="text-crm-text p-6">Loading lead...</div>;
   if (!lead) return null;
 
   return (
@@ -91,12 +93,12 @@ export const LeadDetailPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/leads')} className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-white transition-colors">
+          <button onClick={() => navigate('/leads')} className="p-2 bg-crm-surface border border-crm-border rounded-lg text-crm-muted hover:text-crm-text transition-colors">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white">{lead.companyName}</h1>
+              <h1 className="text-2xl font-bold text-crm-text">{lead.companyName}</h1>
               {lead.converted && (
                 <span className="px-2.5 py-1 text-[10px] uppercase font-bold rounded bg-crm-success/20 text-crm-success">
                   Converted
@@ -129,7 +131,7 @@ export const LeadDetailPage: React.FC = () => {
           {canConvert && (
             <button
               onClick={() => setIsConvertModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-crm-success text-white rounded-lg hover:bg-crm-success/80 transition-colors shadow-lg shadow-crm-success/20 text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-crm-success text-crm-text rounded-lg hover:bg-crm-success/80 transition-colors shadow-lg shadow-crm-success/20 text-sm font-medium"
             >
               Convert to Customer <ArrowRight className="w-4 h-4" />
             </button>
@@ -145,43 +147,43 @@ export const LeadDetailPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-y-6 gap-x-4">
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Company Name</p>
-                <div className="flex items-center gap-2 text-white">
+                <div className="flex items-center gap-2 text-crm-text">
                   <Building className="w-4 h-4 text-crm-muted" />
                   {lead.companyName}
                 </div>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Contact Person</p>
-                <div className="flex items-center gap-2 text-white">
+                <div className="flex items-center gap-2 text-crm-text">
                   <User className="w-4 h-4 text-crm-muted" />
                   {lead.firstName} {lead.lastName}
                 </div>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Email</p>
-                <div className="flex items-center gap-2 text-white">
+                <div className="flex items-center gap-2 text-crm-text">
                   <Mail className="w-4 h-4 text-crm-muted" />
                   {lead.email}
                 </div>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Phone</p>
-                <div className="flex items-center gap-2 text-white">
+                <div className="flex items-center gap-2 text-crm-text">
                   <Phone className="w-4 h-4 text-crm-muted" />
                   {lead.phone}
                 </div>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Industry</p>
-                <p className="text-white">{lead.industry || '-'}</p>
+                <p className="text-crm-text">{lead.industry || '-'}</p>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Website</p>
-                <p className="text-white">{lead.website || '-'}</p>
+                <p className="text-crm-text">{lead.website || '-'}</p>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Location</p>
-                <p className="text-white">
+                <p className="text-crm-text">
                   {[lead.city, lead.state, lead.country].filter(Boolean).join(', ') || '-'}
                 </p>
               </div>
@@ -190,7 +192,7 @@ export const LeadDetailPage: React.FC = () => {
 
           <div className="crm-card p-6">
              <h3 className="text-sm font-bold text-crm-muted uppercase tracking-wider mb-4 border-b border-crm-border pb-2">Description / Notes</h3>
-             <p className="text-sm text-white whitespace-pre-wrap">{lead.description || 'No description provided.'}</p>
+             <p className="text-sm text-crm-text whitespace-pre-wrap">{lead.description || 'No description provided.'}</p>
           </div>
 
           <div className="crm-card p-6 min-h-[400px]">
@@ -210,7 +212,7 @@ export const LeadDetailPage: React.FC = () => {
                   <select
                     value={lead.status}
                     onChange={handleStatusChange}
-                    className="w-full bg-crm-surface border border-crm-border rounded-lg text-white text-sm px-3 py-2 focus:outline-none focus:border-crm-primary"
+                    className="w-full bg-crm-surface border border-crm-border rounded-lg text-crm-text text-sm px-3 py-2 focus:outline-none focus:border-crm-primary"
                   >
                     <option value="NEW">New</option>
                     <option value="CONTACTED">Contacted</option>
@@ -221,7 +223,7 @@ export const LeadDetailPage: React.FC = () => {
                     <option value="CONVERTED" disabled>Converted</option>
                   </select>
                 ) : (
-                  <div className="inline-block px-3 py-1 rounded bg-crm-surface border border-crm-border text-white text-sm">
+                  <div className="inline-block px-3 py-1 rounded bg-crm-surface border border-crm-border text-crm-text text-sm">
                     {lead.status}
                   </div>
                 )}
@@ -238,17 +240,17 @@ export const LeadDetailPage: React.FC = () => {
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Source</p>
-                <p className="text-white">{lead.leadSource}</p>
+                <p className="text-crm-text">{lead.leadSource}</p>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Estimated Value</p>
-                <p className="text-white font-medium text-lg">
+                <p className="text-crm-text font-medium text-lg">
                   {lead.estimatedValue ? `$${lead.estimatedValue.toLocaleString()}` : '-'}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-crm-muted font-medium mb-1">Assigned To</p>
-                <p className="text-white flex items-center gap-2">
+                <p className="text-crm-text flex items-center gap-2">
                   <User className="w-4 h-4 text-crm-primary" />
                   {lead.assignedToName || 'Unassigned'}
                 </p>
@@ -262,7 +264,7 @@ export const LeadDetailPage: React.FC = () => {
               <div className="space-y-4">
                 <div>
                   <p className="text-xs text-crm-success font-medium mb-1">Converted Date</p>
-                  <p className="text-white flex items-center gap-2">
+                  <p className="text-crm-text flex items-center gap-2">
                     <Calendar className="w-4 h-4" />
                     {lead.convertedDate ? new Date(lead.convertedDate).toLocaleDateString() : '-'}
                   </p>
@@ -270,7 +272,7 @@ export const LeadDetailPage: React.FC = () => {
                 <div>
                   <button 
                     onClick={() => navigate(`/customers/${lead.convertedCustomerId}`)}
-                    className="w-full py-2 bg-crm-success text-white rounded-lg hover:bg-crm-success/80 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                    className="w-full py-2 bg-crm-success text-crm-text rounded-lg hover:bg-crm-success/80 transition-colors text-sm font-medium flex items-center justify-center gap-2"
                   >
                     View Customer Profile <ArrowRight className="w-4 h-4" />
                   </button>
@@ -291,3 +293,4 @@ export const LeadDetailPage: React.FC = () => {
     </div>
   );
 };
+

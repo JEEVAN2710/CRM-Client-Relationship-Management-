@@ -50,3 +50,5 @@ public class TaskAssignmentHistory {
     @Column(name = "assigned_at", nullable = false)
     private LocalDateTime assignedAt;
 }
+
+

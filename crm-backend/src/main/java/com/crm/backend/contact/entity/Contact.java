@@ -82,3 +82,5 @@ public class Contact extends BaseEntity {
     @JoinColumn(name = "customer_id", nullable = false, referencedColumnName = "id")
     private Customer customer;
 }
+
+

@@ -7,3 +7,5 @@ public enum ContactStatus {
     ACTIVE,
     INACTIVE
 }
+
+

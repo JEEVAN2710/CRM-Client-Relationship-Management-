@@ -25,3 +25,5 @@ public class TaskHistoryResponse {
     private String assignmentReason;
     private LocalDateTime assignedAt;
 }
+
+

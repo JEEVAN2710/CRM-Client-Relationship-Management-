@@ -93,3 +93,5 @@ public class Lead extends BaseEntity {
     @JoinColumn(name = "converted_customer_id")
     private Customer convertedCustomer;
 }
+
+

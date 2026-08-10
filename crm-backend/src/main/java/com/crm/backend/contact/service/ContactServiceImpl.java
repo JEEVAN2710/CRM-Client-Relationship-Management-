@@ -26,6 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.crm.backend.common.service.BusinessCodeGeneratorService;
 
 /**
  * Production-ready implementation of {@link ContactService}.
@@ -39,6 +40,7 @@ public class ContactServiceImpl implements ContactService {
     private final CustomerRepository customerRepository;
     private final ContactMapper contactMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final BusinessCodeGeneratorService businessCodeGeneratorService;
 
     @Override
     @Transactional
@@ -74,10 +76,8 @@ public class ContactServiceImpl implements ContactService {
             contactRepository.clearPrimaryContactFlagForCustomer(customer.getId());
         }
 
-        String generatedContactCode = generateUniqueContactCode();
-
         Contact contact = Contact.builder()
-                .contactCode(generatedContactCode)
+                .contactCode(businessCodeGeneratorService.generateTempCode())
                 .firstName(request.getFirstName().trim())
                 .lastName(request.getLastName().trim())
                 .designation(request.getDesignation() != null ? request.getDesignation().trim() : null)
@@ -94,7 +94,9 @@ public class ContactServiceImpl implements ContactService {
                 .customer(customer)
                 .build();
 
-        Contact savedContact = contactRepository.save(contact);
+        Contact savedContact = contactRepository.saveAndFlush(contact);
+        businessCodeGeneratorService.assignContactCode(savedContact);
+        
         log.info("Contact created successfully with ID: {} and ContactCode: {}", savedContact.getId(), savedContact.getContactCode());
 
         eventPublisher.publishEvent(new ContactEvent(this, RecordActivityRequest.builder()
@@ -245,9 +247,7 @@ public class ContactServiceImpl implements ContactService {
                 .orElseThrow(() -> new ResourceNotFoundException("Contact", "id", id));
     }
 
-    private String generateUniqueContactCode() {
-        Long maxSeq = contactRepository.findMaxContactCodeSequence();
-        Long nextSeq = (maxSeq != null) ? maxSeq + 1 : 1L;
-        return String.format("CONT-%06d", nextSeq);
-    }
+
 }
+
+

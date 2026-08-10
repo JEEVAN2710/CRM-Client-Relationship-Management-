@@ -14,3 +14,5 @@ public interface DealRepository extends JpaRepository<Deal, Long>, JpaSpecificat
     
     boolean existsByDealCode(String dealCode);
 }
+
+

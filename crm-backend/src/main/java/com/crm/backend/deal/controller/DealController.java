@@ -20,6 +20,7 @@ public class DealController {
     private final DealService dealService;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     public ResponseEntity<PageResponse<DealSummaryResponse>> getDeals(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) DealStage stage,
@@ -35,18 +36,19 @@ public class DealController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'HR_MANAGER', 'HR_EXECUTIVE', 'SALES', 'SUPPORT')")
     public ResponseEntity<DealResponse> getDealById(@PathVariable Long id) {
         return ResponseEntity.ok(dealService.getDealById(id));
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES')")
     public ResponseEntity<DealResponse> createDeal(@Valid @RequestBody CreateDealRequest request) {
         return new ResponseEntity<>(dealService.createDeal(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     public ResponseEntity<DealResponse> updateDeal(
             @PathVariable Long id,
             @Valid @RequestBody UpdateDealRequest request) {
@@ -54,7 +56,7 @@ public class DealController {
     }
 
     @PatchMapping("/{id}/stage")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SALES', 'SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER', 'SALES', 'SUPPORT')")
     public ResponseEntity<DealResponse> updateStage(
             @PathVariable Long id,
             @Valid @RequestBody UpdateDealStageRequest request) {
@@ -62,9 +64,11 @@ public class DealController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     public ResponseEntity<Void> deleteDeal(@PathVariable Long id) {
         dealService.deleteDeal(id);
         return ResponseEntity.noContent().build();
     }
 }
+
+

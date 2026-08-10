@@ -29,7 +29,7 @@ export const EditUserPage: React.FC = () => {
       <div className="flex items-center space-x-4">
         <button
           onClick={() => navigate('/users')}
-          className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+          className="p-2 rounded-xl bg-crm-bg border border-crm-border text-crm-muted hover:text-crm-text hover:bg-crm-surface transition-colors"
           title="Back to Users List"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -39,14 +39,14 @@ export const EditUserPage: React.FC = () => {
             <Edit3 className="w-3.5 h-3.5" />
             <span>Edit Profile</span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl font-bold text-crm-text tracking-tight">
             Update User #{userId}
           </h1>
         </div>
       </div>
 
       {/* Main Glassmorphic Form Card */}
-      <div className="glass-card rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+      <div className="glass-card rounded-2xl p-6 sm:p-8 border border-crm-border shadow-xl">
         {isLoading ? (
           <div className="py-16 flex justify-center">
             <Loader size="lg" message="Fetching user information..." />
@@ -55,11 +55,11 @@ export const EditUserPage: React.FC = () => {
           <ErrorState message={error} onRetry={refetch} />
         ) : user ? (
           <div className="space-y-6">
-            <div className="border-b border-slate-800/80 pb-4">
-              <h2 className="text-base font-semibold text-slate-100">
+            <div className="border-b border-crm-border/80 pb-4">
+              <h2 className="text-base font-semibold text-crm-text">
                 Editing: {user.firstName} {user.lastName}
               </h2>
-              <p className="text-xs text-slate-400">Email: {user.email}</p>
+              <p className="text-xs text-crm-muted">Email: {user.email}</p>
             </div>
 
             <UserForm

@@ -57,3 +57,5 @@ public class Activity extends BaseEntity {
     @Column(columnDefinition = "json")
     private Map<String, Object> metadata;
 }
+
+

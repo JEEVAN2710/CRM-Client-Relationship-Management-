@@ -59,7 +59,7 @@ public class UserController {
      * @return ResponseEntity with user details (HTTP 200 OK)
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Get user by ID", description = "Fetches user details by user ID (Admin and Manager only).")
     public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable Long id) {
         UserResponse response = userService.getUserById(id);
@@ -76,7 +76,7 @@ public class UserController {
      * @return ResponseEntity with paginated user results
      */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Get all users", description = "Retrieves paginated list of users (Admin and Manager only).")
     public ResponseEntity<ApiResponse<PageResponse<UserResponse>>> getAllUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -166,7 +166,7 @@ public class UserController {
      * @return ResponseEntity with search result page
      */
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'CRM_MANAGER')")
     @Operation(summary = "Search users", description = "Filters users by name, email, role, or status with pagination (Admin and Manager only).")
     public ResponseEntity<ApiResponse<PageResponse<UserResponse>>> searchUsers(
             @RequestParam(required = false) String name,
@@ -193,3 +193,5 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("Search results retrieved successfully", response));
     }
 }
+
+

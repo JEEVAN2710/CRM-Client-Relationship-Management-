@@ -17,3 +17,5 @@ public class LeadAnalyticsDto {
     private Long lostLeads;
     private Double conversionRate;
 }
+
+

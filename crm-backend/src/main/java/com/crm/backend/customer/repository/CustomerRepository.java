@@ -58,3 +58,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Long>, JpaSp
      */
     Optional<Customer> findByEmailIgnoreCaseAndIsDeletedFalse(String email);
 }
+
+

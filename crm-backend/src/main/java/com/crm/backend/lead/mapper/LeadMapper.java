@@ -53,6 +53,24 @@ public class LeadMapper {
     public LeadResponse toResponse(Lead lead) {
         if (lead == null) return null;
         
+        Long assigneeId = null;
+        String assigneeName = null;
+        try {
+            if (lead.getAssignedTo() != null) {
+                assigneeId = lead.getAssignedTo().getId();
+                String fn = lead.getAssignedTo().getFirstName() != null ? lead.getAssignedTo().getFirstName() : "";
+                String ln = lead.getAssignedTo().getLastName() != null ? lead.getAssignedTo().getLastName() : "";
+                assigneeName = (fn + " " + ln).trim();
+            }
+        } catch (Exception ignored) {}
+
+        Long convCustId = null;
+        try {
+            if (lead.getConvertedCustomer() != null) {
+                convCustId = lead.getConvertedCustomer().getId();
+            }
+        } catch (Exception ignored) {}
+
         return LeadResponse.builder()
                 .id(lead.getId())
                 .leadCode(lead.getLeadCode())
@@ -65,8 +83,8 @@ public class LeadMapper {
                 .industry(lead.getIndustry())
                 .leadSource(lead.getLeadSource())
                 .estimatedValue(lead.getEstimatedValue())
-                .assignedToId(lead.getAssignedTo() != null ? lead.getAssignedTo().getId() : null)
-                .assignedToName(lead.getAssignedTo() != null ? lead.getAssignedTo().getFirstName() + " " + lead.getAssignedTo().getLastName() : null)
+                .assignedToId(assigneeId)
+                .assignedToName(assigneeName)
                 .status(lead.getStatus())
                 .rating(lead.getRating())
                 .city(lead.getCity())
@@ -75,7 +93,7 @@ public class LeadMapper {
                 .description(lead.getDescription())
                 .converted(lead.isConverted())
                 .convertedDate(lead.getConvertedDate())
-                .convertedCustomerId(lead.getConvertedCustomer() != null ? lead.getConvertedCustomer().getId() : null)
+                .convertedCustomerId(convCustId)
                 .createdAt(lead.getCreatedAt())
                 .updatedAt(lead.getUpdatedAt())
                 .build();
@@ -84,6 +102,24 @@ public class LeadMapper {
     public LeadSummaryResponse toSummaryResponse(Lead lead) {
         if (lead == null) return null;
         
+        Long assigneeId = null;
+        String assigneeName = null;
+        try {
+            if (lead.getAssignedTo() != null) {
+                assigneeId = lead.getAssignedTo().getId();
+                String fn = lead.getAssignedTo().getFirstName() != null ? lead.getAssignedTo().getFirstName() : "";
+                String ln = lead.getAssignedTo().getLastName() != null ? lead.getAssignedTo().getLastName() : "";
+                assigneeName = (fn + " " + ln).trim();
+            }
+        } catch (Exception ignored) {}
+
+        Long convCustId = null;
+        try {
+            if (lead.getConvertedCustomer() != null) {
+                convCustId = lead.getConvertedCustomer().getId();
+            }
+        } catch (Exception ignored) {}
+
         return LeadSummaryResponse.builder()
                 .id(lead.getId())
                 .leadCode(lead.getLeadCode())
@@ -96,10 +132,13 @@ public class LeadMapper {
                 .rating(lead.getRating())
                 .leadSource(lead.getLeadSource())
                 .estimatedValue(lead.getEstimatedValue())
-                .assignedToId(lead.getAssignedTo() != null ? lead.getAssignedTo().getId() : null)
-                .assignedToName(lead.getAssignedTo() != null ? lead.getAssignedTo().getFirstName() + " " + lead.getAssignedTo().getLastName() : null)
+                .assignedToId(assigneeId)
+                .assignedToName(assigneeName)
                 .converted(lead.isConverted())
+                .convertedCustomerId(convCustId)
                 .createdAt(lead.getCreatedAt())
                 .build();
     }
 }
+
+
